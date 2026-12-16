@@ -32,6 +32,8 @@ window.FISA = [
 <tr><td>Numărul de eșantioane</td><td><b>m = T / Δt + 1</b></td></tr>
 <tr><td>Informația unui eșantion / a întregului mesaj continuu</td><td><b>I = log<sub>2</sub>n</b>; <b>V = m · I</b></td></tr>
 <tr><td>Numărul cuantei în care se rotunjește eșantionul x</td><td><b>k = round((x − s<sub>min</sub>) / Δs) + 1</b></td></tr>
+<tr><td>Informația a N mesaje (manual, p. 94)</td><td><b>V = N · I</b></td></tr>
+<tr><td>Secvență video (manual, p. 107): T = durata, f = cadre/s, I = informația unui cadru</td><td><b>V = T · f · I</b></td></tr>
 <tr><td>Text cu k caractere dintr-un alfabet cu n simboluri</td><td>fiecare caracter: log<sub>2</sub>n biți (cod de lungime minimă: m biți) → total = k · m biți</td></tr>
 </table>
 <p><b>Unități (în anexă):</b> 1 B = 8 biți · 1 KB = 2<sup>10</sup> B = 1024 B · 1 MB = 1024 KB · 1 GB = 1024 MB · 1 TB = 1024 GB. 1 Kbit = 1024 biți · 1 Mbit = 1024 Kbiți · 1 Gbit = 1024 Mbiți.</p>
@@ -58,7 +60,7 @@ window.FISA = [
 <li><b>Semnale discrete</b>: parametrul informațional ia un număr finit de valori. Tipuri: niveluri de tensiune; prezență/absență de impuls (1 = impuls, 0 = lipsa impulsului); impuls pozitiv/negativ (1 = +, 0 = −).</li>
 </ul>
 <p><b>Schema sistemului de transmitere</b> (o vei completa cu A, B, C, D):</p>
-<p class="flow">Sursă → <b>Codificator</b> (mesaje → cuvinte binare) → <b>Modulator</b> (semnale discrete → semnale continue) → Canal (+ perturbații) → <b>Demodulator</b> (semnale continue → discrete) → <b>Decodificator</b> (cuvinte binare → mesaje) → Destinatar</p>`
+<p class="flow">Sursă → <b>Codificator</b> (mesaje → cuvinte binare) → <b>Modulator</b> (semnale discrete → semnale continue) → <b>Mediul fizic</b> (canal; + perturbații) → <b>Demodulator</b> (semnale continue → discrete) → <b>Decodificator</b> (cuvinte binare → mesaje) → Destinatar</p>`
   },
   {
     id: "numeratie", title: "3. Sisteme de numerație: metode",

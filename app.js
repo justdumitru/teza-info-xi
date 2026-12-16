@@ -4,7 +4,7 @@ const TOPICS = {
   pas_tipuri: "Pascal: tipuri de date, tipul expresiilor", pas_string: "Pascal: șiruri (Length, Copy, Pos…)", pas_fisiere: "Pascal: fișiere text",
   pas_program: "Pascal: programe", pas_tablou: "Pascal: tablouri unidimensionale", pas_articol: "Pascal: articole (record)", pas_multime: "Pascal: mulțimi (set)",
   numeratie: "Sisteme de numerație",
-  info_notiuni: "Noțiuni ↔ definiții", info_teorie: "Informația: noțiuni (A/F, completări)", info_cantitate: "Cantitatea de informație",
+  info_notiuni: "Noțiuni ↔ definiții (asociere)", info_teorie: "Informația: noțiuni (A/F, completări)", info_cantitate: "Cantitatea de informație",
   info_codificare: "Codificare, coduri binare, ASCII", info_imagine: "Imagini și video", info_sunet: "Mesaje continue (eșantionare)", info_transmitere: "Transmiterea informației",
 };
 const SUBJ = { I: t => t.startsWith("info_") || t === "numeratie", II: t => t.startsWith("pas_") };
@@ -244,7 +244,7 @@ record = function (id, ok, kind) { _record(id, ok, kind); if (window._recHook &&
 
 // ---------- FORMULE + TEORIE ----------
 views.fisa = () => {
-  const sections = [...(window.FISA || []), ...((window.SITE_THEORY || []).map(s => ({ ...s, title: "Teoria profesoarei · " + s.title })))];
+  const sections = [...(window.FISA || []), ...(window.MANUAL_DEFS ? [{ id: "mdefs", title: "Definiții din manual (pentru asocieri)", html: window.MANUAL_DEFS.html }] : []), ...((window.SITE_THEORY || []).map(s => ({ ...s, title: "Teoria profesoarei · " + s.title })))];
   $("#main").innerHTML = `<div class="card"><h2>Formule și teorie</h2><p class="mut">Apasă <b>Mod test</b> ca să ascunzi formulele și să le spui din memorie.</p>
     <div class="row"><button class="btn sec" id="hideF">Mod test (ascunde formulele)</button></div><div class="row small" style="margin-top:8px">${sections.map(s => `<a href="#" data-j="${s.id}">${esc(s.title)}</a>`).join(" · ")}</div></div>` +
     sections.map(s => `<div class="card" id="f-${s.id}"><h2>${s.title}</h2>${s.html}</div>`).join("");
