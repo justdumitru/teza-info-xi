@@ -67,7 +67,7 @@ function check(q, given) {
   return null;
 }
 function rightText(q) {
-  if (q.type === "mcq") { const o = (q.options || []).find(o => (o.match(/^\s*([a-e])\)/i) || [])[1]?.toLowerCase() === q.answer[0].toLowerCase()); return o || q.answer[0]; }
+  if (q.type === "mcq") { const o = (q.options || []).find(o => (o.match(/^\s*([a-z])\)/i) || [])[1]?.toLowerCase() === q.answer[0].toLowerCase()); return o || q.answer[0]; }
   if (q.type === "tf") return q.answer[0] === "A" ? "A (adevărat)" : "F (fals)";
   if (q.type === "multi") return q.answer[0].split(",").filter(Boolean).map(i => q.options[+i]).join(" · ") || "niciuna";
   if (q.type === "match") return q.answer[0].split(",").map((i, k) => `${q.fields[k]} → ${q.options[+i]}`).join("<br>");
@@ -98,9 +98,9 @@ function renderQ(box, q, opts = {}) {
   if (T === "mcq") {
     (q.options || []).forEach(o => {
       const b = document.createElement("button"); b.className = "opt"; b.innerHTML = esc(o);
-      const letter = (o.match(/^\s*([a-eA-E])\)/) || [])[1];
+      const letter = (o.match(/^\s*([a-zA-Z])\)/) || [])[1];
       b.onclick = () => { if (answered) return; const ok = check(q, letter || ""); b.classList.add(ok ? "ok" : "bad");
-        if (!ok && !mock) qa.querySelectorAll(".opt").forEach(x => { const l = (x.textContent.match(/^\s*([a-eA-E])\)/) || [])[1]; if (l && l.toLowerCase() === q.answer[0].toLowerCase()) x.classList.add("ok"); });
+        if (!ok && !mock) qa.querySelectorAll(".opt").forEach(x => { const l = (x.textContent.match(/^\s*([a-zA-Z])\)/) || [])[1]; if (l && l.toLowerCase() === q.answer[0].toLowerCase()) x.classList.add("ok"); });
         finish(ok, o); };
       qa.appendChild(b);
     });
