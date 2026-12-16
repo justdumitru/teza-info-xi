@@ -24,7 +24,7 @@ function record(id, ok, kind) {
   r.s++; ok ? (r.c++, r.streak++) : (r.w++, r.streak = 0); r.last = Date.now();
   if (kind) { const g = ST.gen[kind] || (ST.gen[kind] = { c: 0, w: 0 }); ok ? g.c++ : g.w++; }
   if (ok) ST.xp += 10;
-  save();
+  save(); if (typeof refreshSide === "function") refreshSide();
 }
 
 // ---------- date ----------
@@ -109,7 +109,7 @@ function renderQ(box, q, opts = {}) {
     });
   } else if (T === "tf") {
     qa.innerHTML = `<div class="row"><button class="btn sec" data-a="A">A · adevărat</button><button class="btn sec" data-a="F">F · fals</button></div>`;
-    qa.querySelectorAll("button").forEach(b => b.onclick = () => { const ok = check(q, b.dataset.a); b.style.background = ok ? "#cfe9d8" : "#f4d0cd"; finish(ok, b.dataset.a); });
+    qa.querySelectorAll("button").forEach(b => b.onclick = () => { const ok = check(q, b.dataset.a); b.style.background = ok ? "var(--okSoft)" : "var(--badSoft)"; b.style.color = ok ? "var(--ok)" : "var(--bad)"; finish(ok, b.dataset.a); });
   } else if (T === "multi") {
     qa.innerHTML = `<p class="mut small">Bifează TOATE variantele corecte.</p>` + q.options.map((o, i) => `<label class="opt"><input type="checkbox" value="${i}"> ${esc(o)}</label>`).join("") + `<button class="btn" style="margin-top:6px">Verifică</button>`;
     qa.querySelector(".btn").onclick = () => { const g = [...qa.querySelectorAll("input:checked")].map(x => x.value).join(","); const ok = check(q, g);
@@ -148,7 +148,7 @@ let mockTimer = null;
 function show(v, arg) {
   document.onkeydown = null;
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  $("#main").innerHTML = ""; views[v](arg); window.scrollTo(0, 0);
+  $("#main").innerHTML = ""; views[v](arg); window.scrollTo(0, 0); refreshSide();
   history.replaceState(null, "", "#" + v + (arg ? "/" + arg : ""));
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.v));
@@ -192,25 +192,44 @@ function poolPicker(pool) {
 }
 
 // ---------- ROADMAP ----------
-views.road = () => {
+const EXAM = new Date(2026, 11, 17, 9, 0, 0);   // teza: 17 decembrie, 9:00
+function untilExam() { const ms = EXAM - Date.now(); if (ms <= 0) return "azi"; const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60; return h ? `${h} h ${m} min` : `${m} min`; }
+function nextLesson() { return LESSONS.find(l => !ST.les[l.id]?.mastered); }
+function refreshSide() {
   const done = LESSONS.filter(l => ST.les[l.id]?.mastered).length;
-  const block = (when, title) => {
+  const sc = document.getElementById("sidecard");
+  if (sc) sc.innerHTML = `<div class="mut small">Până la teză</div><div class="big">${untilExam()}</div>
+    <div style="margin:10px 0 6px" class="small">${done} / ${LESSONS.length} lecții · ${ST.xp} XP</div><div class="bar"><i style="width:${Math.round(done / LESSONS.length * 100)}%"></i></div>`;
+  const tb = document.getElementById("tbxp"); if (tb) tb.textContent = `${done}/${LESSONS.length} · ${ST.xp} XP`;
+}
+setInterval(refreshSide, 30000);
+views.road = () => {
+  const done = LESSONS.filter(l => ST.les[l.id]?.mastered).length, nx = nextLesson();
+  const answered = Object.values(ST.q).reduce((s, r) => s + r.s, 0) + Object.values(ST.gen).reduce((s, g) => s + g.c + g.w, 0);
+  const block = (when, title, sub) => {
     const ls = LESSONS.filter(l => l.when === when);
-    return `<div class="card"><h3>${title}</h3>` + ls.map(l => {
-      const st = ST.les[l.id] || {}; const n = LESSONS.indexOf(l) + 1;
-      return `<div class="lrow ${st.mastered ? "done" : ""}" data-l="${l.id}">
+    return `<div class="card"><div class="phase"><h3>${title}</h3><span class="pill">${ls.reduce((s, l) => s + l.min, 0)} min</span></div><p class="mut small" style="margin:-6px 0 8px">${sub}</p>` + ls.map(l => {
+      const st = ST.les[l.id] || {}; const n = LESSONS.indexOf(l) + 1; const isNext = nx && nx.id === l.id;
+      return `<div class="lrow ${st.mastered ? "done" : ""} ${isNext ? "next" : ""}" data-l="${l.id}">
         <div class="lnum">${st.mastered ? "✓" : n}</div>
-        <div style="flex:1"><b>${esc(l.title)}</b><div class="mut small">${l.min} min · ${l.pts} la teză${st.ok ? ` · ${st.ok}/${st.done} corecte` : ""}</div></div>
-        <button class="btn ${st.mastered ? "sec" : ""}">${st.mastered ? "Repetă" : st.done ? "Continuă" : "Începe"}</button></div>`; }).join("") + `</div>`;
+        <div style="flex:1;min-width:0"><b>${esc(l.title)}</b><div class="mut small">${l.min} min · ${l.pts}${st.done ? ` · ${st.ok}/${st.done} corecte` : ""}</div></div>
+        <button class="btn ${isNext ? "" : "sec"}">${st.mastered ? "Repetă" : st.done ? "Continuă" : isNext ? "Începe →" : "Deschide"}</button></div>`; }).join("") + `</div>`;
   };
-  $("#main").innerHTML = `<div class="card"><h2>Roadmap: în ordinea punctelor</h2>
-    <p>Fiecare pas: <b>citești lecția scurtă</b> (≈5 min) → <b>exerciții exact pe ea</b> până ai <b>5 corecte din ultimele 6</b> → treci mai departe. Seara faci partea cea mai „mecanică” (formule, baze, BAC recent: ≈36 p + 2 itemi BAC), când ești obosit; dimineața, odihnit, partea de Pascal care cere atenție (≈33 p), apoi simularea profesoarei.</p>
-    <div class="bar" style="margin:8px 0"><i style="width:${Math.round(done / LESSONS.length * 100)}%"></i></div><div class="mut small">${done} / ${LESSONS.length} lecții stăpânite · ${ST.xp} XP</div></div>` +
-    block("seara", "🌙 Azi seara (~2 ore): informația, bazele, BAC recent, apoi Pascal 1–2") + block("dimineata", "☀️ Mâine dimineață (~2 ore): fișiere, tablouri, asocieri, simulare") +
-    `<div class="card"><h3>La final, dimineața</h3><div class="row"><button class="btn" id="goMock">Simularea profesoarei (69 p, 90 min)</button><button class="btn sec" id="goWrong">Doar greșelile</button></div>
-     <p class="mut small" style="margin-top:8px">Ultimele 15–20 de minute înainte de teză: fără material nou. Te uiți doar prin <b>Formule</b>.</p></div>
-    <div class="card small mut">Somn: minimum 7 ore între sesiuni. Somnul fixează ce ai învățat azi; o oră de somn pierdută costă mai mult decât o oră de învățat câștigată.</div>`;
+  $("#main").innerHTML = `<div class="card hero">
+     <div class="pill" style="background:rgba(255,255,255,.18);color:#fff">Teza · mâine, 9:00 · în ${untilExam()}</div>
+     <h2 style="margin-top:12px">${done === 0 ? "Hai să începem." : done === LESSONS.length ? "Ai terminat roadmap-ul! 🎉" : "Continuă de unde ai rămas."}</h2>
+     <p>Lecție scurtă → exerciții exact pe ea → <b>5 corecte din ultimele 6</b> → următoarea.</p>
+     <div class="stats"><div><b>${done}/${LESSONS.length}</b><span>lecții stăpânite</span></div><div><b>${answered}</b><span>răspunsuri date</span></div><div><b>${ST.xp}</b><span>XP</span></div>${ST.mocks.length ? `<div><b>${ST.mocks[ST.mocks.length - 1].n}</b><span>nota la ultima simulare</span></div>` : ""}</div>
+     <div class="row" style="position:relative;z-index:1">${nx ? `<button class="btn" id="goNext">▶ ${esc(nx.title.split("·")[0].trim())}: ${esc((nx.title.split("·")[1] || "").trim())}</button>` : `<button class="btn" id="goMock2">Simularea profesoarei</button>`}<button class="btn sec" id="goForm">Formulele</button></div>
+     <div class="bar" style="margin-top:16px;background:rgba(255,255,255,.2)"><i style="width:${Math.round(done / LESSONS.length * 100)}%;background:#fff"></i></div></div>` +
+    block("seara", "🌙 Azi seara", "Partea „mecanică”, bună pentru când ești obosit: formule, baze, BAC recent (≈36 p + 2 itemi BAC), apoi primii pași de Pascal.") +
+    block("dimineata", "☀️ Mâine dimineață", "Odihnit: Pascal cu fișiere și program (≈33 p), asocieri, amestec, apoi simularea profesoarei.") +
+    `<div class="card"><div class="phase"><h3>🎯 Finalul</h3></div><div class="row"><button class="btn" id="goMock">Simularea profesoarei · 69 p · 90 min</button><button class="btn sec" id="goWrong">Doar greșelile</button></div>
+     <p class="mut small" style="margin-top:10px">Ultimele 15–20 de minute înainte de teză: fără material nou. Doar formulele. Și dormi minimum 7 ore: somnul fixează ce ai învățat azi.</p></div>`;
   $("#main").querySelectorAll(".lrow").forEach(r => r.querySelector("button").onclick = () => show("lesson", r.dataset.l));
+  if ($("#goNext")) $("#goNext").onclick = () => show("lesson", nx.id);
+  if ($("#goMock2")) $("#goMock2").onclick = () => show("mock");
+  $("#goForm").onclick = () => show("fisa");
   $("#goMock").onclick = () => show("mock");
   $("#goWrong").onclick = () => { show("practice"); setTimeout(() => { $("#fMode").value = "wrong"; $("#go").click(); }, 0); };
 };
@@ -219,7 +238,7 @@ views.lesson = (id) => {
   const L = LESSONS.find(l => l.id === id) || LESSONS[0];
   const st = ST.les[L.id] || (ST.les[L.id] = { done: 0, ok: 0 });
   const i = LESSONS.indexOf(L), nextL = LESSONS[i + 1];
-  $("#main").innerHTML = `<div class="card"><div class="mut small">Lecția ${i + 1} din ${LESSONS.length} · ${L.min} min · ${L.pts}</div><h2>${esc(L.title)}</h2>${L.html}
+  $("#main").innerHTML = `<div class="card"><div class="row" style="margin-bottom:6px"><span class="pill acc">Lecția ${i + 1} / ${LESSONS.length}</span><span class="pill">⏱ ${L.min} min</span><span class="pill">🎯 ${esc(L.pts)}</span>${st.mastered ? '<span class="pill" style="color:var(--ok)">✓ stăpânită</span>' : ""}</div><h2>${esc(L.title)}</h2>${L.html}
     <div class="row" style="margin-top:10px"><button class="btn" id="startEx">Am citit → exerciții</button><button class="btn sec" id="back">← Roadmap</button></div></div><div id="lbox"></div>`;
   $("#back").onclick = () => show("road");
   $("#startEx").onclick = () => {
