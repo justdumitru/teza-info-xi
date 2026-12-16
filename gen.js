@@ -66,6 +66,38 @@
   }
 
   const generators = {
+    pas_expr(onlyStr) {
+      const W = ["Dialog", "Informatica", "Moldova", "Program", "Orhei", "Calculator", "Fisier", "Tablou", "Educatie", "Variabila", "Teza", "Scoala"];
+      const w = pick(W), L = w.length, q = s => `'${s}'`;
+      const T = [];
+      { const k = rnd(1, 5), op = pick(["+", "-"]); T.push([`Length(${q(w)}) ${op} ${k}`, "Integer", String(op === "+" ? L + k : L - k), `Length numără caracterele: '${w}' are ${L}.`]); }
+      { const p = rnd(1, L - 2), n = rnd(2, Math.min(4, L - p + 1)), r = w.substr(p - 1, n); T.push([`Copy(${q(w)}, ${p}, ${n})`, "String", r, `Copy(s, p, n) ia n caractere începând cu poziția p: de la ${p}, ${n} caractere → '${r}'.`]); }
+      { const present = Math.random() < 0.65; let sub;
+        if (present) { const p = rnd(1, L - 2); sub = w.substr(p - 1, 2); } else sub = pick(["xy", "Ab", "zz", "qa"]);
+        const r = w.indexOf(sub) + 1; T.push([`Pos(${q(sub)}, ${q(w)})`, "Integer", String(r), r ? `Pos dă poziția PRIMEI apariții: '${sub}' începe la poziția ${r}.` : `'${sub}' nu apare în '${w}' (atenție la literele mari/mici) → Pos dă 0.`]); }
+      { const a = w.slice(0, rnd(2, 4)), b = pick(["ritm", "ic", "an", "ul", "ia"]); T.push([`${q(a)} + ${q(b)}`, "String", a + b, `+ între șiruri le lipește (concatenare) → '${a + b}'.`]); }
+      { const v = pick([[w, w.toLowerCase()], [w, w], [w, w + " "], [w.toUpperCase(), w.toUpperCase()]]); const r = v[0] === v[1];
+        T.push([`${q(v[0])} = ${q(v[1])}`, "Boolean", r ? "True" : "False", r ? "Șirurile sunt identice caracter cu caracter → True." : "Șirurile diferă (literă mare ≠ literă mică; spațiul contează) → False."]); }
+      { const k = rnd(4, 9), op = pick([">", "<", "="]); const r = op === ">" ? L > k : op === "<" ? L < k : L === k;
+        T.push([`Length(${q(w)}) ${op} ${k}`, "Boolean", r ? "True" : "False", `Length('${w}') = ${L}; ${L} ${op} ${k} este ${r ? "adevărat" : "fals"}. O comparație dă mereu Boolean.`]); }
+      if (!onlyStr) {
+        const a = rnd(7, 40), b = rnd(2, 6);
+        T.push([`${a} div ${b}`, "Integer", String(Math.floor(a / b)), `div = câtul întreg: ${a} : ${b} = ${Math.floor(a / b)} rest ${a % b}.`]);
+        T.push([`${a} mod ${b}`, "Integer", String(a % b), `mod = restul: ${a} = ${b}·${Math.floor(a / b)} + ${a % b}.`]);
+        const c = b * rnd(2, 6) + pick([0, b / 2 === Math.floor(b / 2) ? b / 2 : 0]);
+        const val = c / b; T.push([`${c} / ${b}`, "Real", String(val), `/ dă MEREU Real, chiar dacă împărțirea e exactă: ${c} / ${b} = ${val}${Number.isInteger(val) ? " (scris ca " + val + ".0)" : ""}.`]);
+      }
+      const [e, ty, val, why] = pick(T);
+      const TY = ["Integer", "Real", "Boolean", "String", "Char"];
+      if (Math.random() < 0.5) return { topic: "pas_string", type: "mcq", prompt: `Care este <b>tipul</b> rezultatului expresiei <code>${e}</code>?`, options: TY.map((t, i) => "abcde"[i] + ") " + t), answer: ["abcde"[TY.indexOf(ty)]], explanation: `${why}<br>Tipul: <b>${ty}</b>.`, points: 1 };
+      let ans;
+      if (ty === "String") ans = [`'${val}'`, val];
+      else if (ty === "Boolean") ans = [val, val.toLowerCase(), val.toUpperCase()];
+      else if (ty === "Real") { const v = Number(val); ans = [val, val.replace(".", ","), ...(Number.isInteger(v) ? [v + ".0", v + ",0"] : [])]; }
+      else ans = [val];
+      return { topic: "pas_string", type: "short", prompt: `Care este <b>valoarea</b> expresiei <code>${e}</code>?${ty === "String" ? " (scrie șirul între apostrofuri)" : ""}`, answer: ans, explanation: `${why}<br>Valoarea: <b>${ty === "String" ? `'${val}'` : val}</b>.`, points: 1 };
+    },
+    pas_str() { return generators.pas_expr(true); },
     pow2() {
       const m = rnd(1, 10), n = 1 << m;
       const thing = pick(["coduri binare diferite", "cuvinte binare distincte"]);
@@ -266,6 +298,8 @@
   window.GEN = {
     kinds: {
       pow2: "Câte coduri cu m biți (2^m)",
+      pas_expr: "Pascal: tipul / valoarea unei expresii",
+      pas_str: "Pascal: expresii cu șiruri (Length, Copy, Pos, +, =)",
       order4: "Ordonează 4 numere din baze diferite",
       compare2: "Semnul dintre două numere (<, =, >)",
       valid_bases: "În ce baze e scris corect numărul",

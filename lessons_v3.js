@@ -41,17 +41,29 @@ if (LO.LB) LO.LB.min = 20;
 // L12: opțional (0 p în simularea profesoarei)
 if (LO.L12) LO.L12.title = "Opțional · Articole (record) și mulțimi (set): doar dacă ai timp";
 
+// Cum scrii răspunsul pe foaie (puncte pierdute din formă)
+const FMT = {
+  L1: "Tipul se scrie exact: <b>Integer / Real / Boolean / String / Char / Text</b>. Valoarea unui <code>/</code> e Real: scrie <b>3.0</b>, nu 3. Boolean: <b>True</b> / <b>False</b>.",
+  L2: "Un rezultat String se scrie <b>între apostrofuri</b>: <b>'ial'</b>. Un rezultat Integer (Length, Pos) se scrie fără apostrofuri. Boolean: <b>True</b> / <b>False</b>.",
+  L3: "Fiecare instrucțiune se termină cu <b>;</b> (înainte de <code>end.</code> nu e obligatoriu). Declari <b>var F : Text;</b>. Numele fișierului e între apostrofuri: <b>'ORASE.TXT'</b>. Nu uita <b>Close(F);</b> la final.",
+  L5: "Scrie forma dezvoltată (cifră · baza<sup>poziție</sup>), apoi valoarea cu baza ca indice: <b>(305,6)<sub>8</sub> = 197,75<sub>10</sub></b>. La ordonare scrii literele cu semnul cerut: <b>C &lt; D &lt; A &lt; B</b> (crescător) sau cu &gt; (descrescător).",
+  L6: "Rezultatul conversiei se scrie cu baza ca indice: <b>(11010,1)<sub>2</sub></b>. Arată împărțirile succesive (resturile citite de jos în sus) și înmulțirile părții fracționare.",
+};
+for (const id in FMT) if (LO[id]) LO[id].html += `<div class="key"><b>Cum scrii răspunsul pe foaie:</b> ${FMT[id]}</div>`;
+if (LO.L1) { LO.L1.pool = Object.assign({}, LO.L1.pool, { warm: ["pas_expr", "pas_expr"], gen: ["pas_expr"] }); }
+if (LO.L2) { LO.L2.pool = Object.assign({}, LO.L2.pool, { warm: ["pas_str"], gen: ["pas_str"] }); }
+
 // ---------- PLANUL DE DIMINEAȚĂ: ordinea și orele ----------
 window.MORNING = [
-  { id: "B1", at: "05:00", title: "Trezire + Informația", note: "Apă, lumină aprinsă. 5 min: scrie din memorie formulele pe care le știi. Apoi lecțiile.", lessons: ["L8", "L9"] },
-  { id: "P1", at: "05:35", title: "Pauză 3 min", note: "Ridică-te, apă.", lessons: [] },
+  { id: "B1", at: "05:00", title: "Trezire + Informația", note: "Apă, lumină aprinsă. Pregătește o foaie: „Foaia mea”. Începe direct cu lecția.", lessons: ["L8", "L9"] },
+  { id: "P1", at: "05:35", title: "Pauză + Foaia mea (2 min)", note: "Fără să te uiți: scrie pe „Foaia mea” 2<sup>m</sup> ≥ N · nefolosite = 2<sup>m</sup> − N · I = log<sub>2</sub>n · I = (3·) m<sub>x</sub>·m<sub>y</sub>·log<sub>2</sub>n · V = T·f·I · scara unităților. Apoi verifică în „Teorie” și corectează cu altă culoare.", lessons: [] },
   { id: "B2", at: "05:38", title: "Sisteme de numerație", note: "Mecanic, sigur, multe puncte. Calculele pe foaie.", lessons: ["L5", "L6", "L7"] },
   { id: "B3", at: "06:18", title: "BAC 2024–2026 · itemii 1–2", note: "Profesoara ia 2 exerciții din BAC. Dacă ești în urmă: doar 10 min aici.", lessons: ["LB"] },
-  { id: "P2", at: "06:38", title: "Pauză 7 min + mic dejun", note: "Mănâncă ceva acum (creierul are nevoie). Fără telefon.", lessons: [] },
+  { id: "P2", at: "06:38", title: "Mic dejun + Foaia mea (2 min)", note: "Pe „Foaia mea”, din memorie: forma dezvoltată (cifră · baza<sup>poziție</sup>) · grupe de 3 biți (8) / 4 biți (16) · cifra maximă = b − 1 · cifre impare = b div 2. Verifică, corectează, apoi mănâncă. Fără telefon.", lessons: [] },
   { id: "B4", at: "06:45", title: "Pascal (Subiectul II, ≈33 p)", note: "Tipuri și expresii, șiruri, fișiere + programul pe foaie de 2 ori.", lessons: ["L1", "L2", "L3"] },
-  { id: "P3", at: "07:37", title: "Pauză 3 min", note: "", lessons: [] },
+  { id: "P3", at: "07:37", title: "Pauză + Foaia mea (2 min)", note: "Din memorie: tabelul tipurilor (Integer/Real/Boolean/String/Char/Text) și programul cu fișier (var F: Text; Assign; Rewrite; WriteLn(F, …); Close). Verifică.", lessons: [] },
   { id: "B5", at: "07:40", title: "Tablouri + asocieri + schema", note: "Tablouri: doar esențialul. Asocieri: definițiile din manual și definiția-capcană.", lessons: ["L4", "L10"] },
-  { id: "B6", at: "07:58", title: "Final: mini-simulare pe foaie (15 min) + greșeli (10 min)", note: "Un item din fiecare tip, cronometrat, scris pe foaie, apoi răspunzi în aplicație. Apoi „Doar greșelile”. La 08:25: formulele o dată, apoi pleci.", lessons: [] },
+  { id: "B6", at: "07:58", title: "Final: mini-simulare pe foaie (15 min) + greșeli (10 min)", note: "Un item din fiecare tip, cronometrat, scris pe foaie, apoi răspunzi în aplicație. Apoi „Doar greșelile”. La 08:25: citești „Foaia mea” (și pe drum), apoi pleci.", lessons: [] },
 ];
 window.CUT_ORDER = "Dacă ești în urmă, taie în ordinea asta: Opțional record/set → Tablouri (doar caseta) → BAC la 10 min. NU tăia niciodată: Informația 1–2, Numerație 1, Pascal 1–3.";
 window.READ_CHECK = ["E <b>color/RGB</b> sau monocrom? (× 3)", "Durata e în <b>minute</b>? (× 60)", "Ce <b>unitate</b> se cere? (biți / B / KB / Mbiți / MB / Gbiți)", "<b>Crescător</b> sau descrescător? Cu &lt; sau &gt;?", "„cele mai <b>mari</b> două” sau „cele mai <b>mici</b>”?", "Se cere <b>tipul</b> sau <b>valoarea</b> expresiei?", "La „câte încap”: <b>partea întreagă</b>.", "Scrie <b>formula → calculele → răspunsul cu unitatea</b>."];

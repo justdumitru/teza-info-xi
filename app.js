@@ -168,7 +168,7 @@ function runSession(box, next, o = {}) {
   const of = o.mastery?.of || 6;
   const dots = () => `<span class="dots" title="ultimele ${of} răspunsuri">${Array.from({ length: of }, (_, k) => { const v = S.recent[k]; return `<i class="${v === undefined ? "" : v ? "y" : "n"}"></i>`; }).join("")}</span>`;
   const draw = () => {
-    const q = next(S);
+    let q; if (S.forceEasy && o.easy) { S.forceEasy = false; q = o.easy(); } else q = next(S);
     if (!q) { box.innerHTML = `<div class="card"><h3>Gata, nu mai sunt întrebări aici.</h3><p>${S.ok} / ${S.done} corecte.</p>${o.after || ""}</div>`; o.onEnd && o.onEnd(S); return; }
     box.innerHTML = `<div class="card qcard">
       <div class="qhead">${o.mastery ? dots() : ""}<span class="mut small" id="sscore">${S.ok}/${S.done} corecte${o.mastery ? ` · ținta ${o.mastery.need} din ${of}` : ""}</span><span style="flex:1"></span>${o.extraBtn || ""}</div>
@@ -182,6 +182,12 @@ function runSession(box, next, o = {}) {
       S.done++; if (ok) S.ok++; S.recent.push(!!ok); if (S.recent.length > of) S.recent.shift();
       $("#sscore").textContent = `${S.ok}/${S.done} corecte${o.mastery ? ` · ținta ${o.mastery.need} din ${of}` : ""}`;
       const d = box.querySelector(".dots"); if (d) d.outerHTML = dots();
+      if (o.mastery) {
+        S.run = ok ? 0 : (S.run || 0) + 1;
+        const mast = S.recent.length >= of && S.recent.filter(Boolean).length >= o.mastery.need;
+        if (S.run >= 2 && o.easy) { S.run = 0; S.forceEasy = true; setTimeout(() => { const m = $("#mbanner"); if (m && !m.innerHTML) m.innerHTML = `<div class="fb neu"><b>Două greșeli la rând.</b> Deschide lecția (butonul „Lecția ▾”) și recitește exemplul rezolvat. Urmează un exercițiu mai ușor.</div>`; }, 0); }
+        if (!mast && S.done >= 12 && !S.capped) { S.capped = true; setTimeout(() => { const m = $("#mbanner"); if (m) m.innerHTML = `<div class="fb neu"><b>Ai făcut 12 exerciții.</b> Nu te bloca aici: treci la lecția următoare. Greșelile au intrat în „Doar greșelile” și le reiei la final. ${o.capMsg || ""}</div>`; o.onCap && o.onCap(); }, 0); }
+      }
       $(".qactions").classList.add("hidden"); $("#qnext").classList.remove("hidden");
       if (o.mastery && S.recent.length >= of && S.recent.filter(Boolean).length >= o.mastery.need) { o.onMastered && o.onMastered(S); $("#mbanner").innerHTML = `<div class="fb ok"><b>Stăpânit ✓</b> ${o.masteredMsg || ""}</div>`; }
       setTimeout(() => { ans = true; const n = $("#qnext"); if (n && n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ behavior: "smooth", block: "end" }); }, 200);
@@ -296,6 +302,9 @@ views.lesson = (id) => {
     const pick = poolPicker(L.pool);
     runSession($("#lbox"), () => pick(), {
       mastery: { need: 5, of: 6 },
+      easy: L.pool.warm && L.pool.warm.length ? () => GEN.make(L.pool.warm[0]) : null,
+      capMsg: nextL ? `<a href="#" id="capL">${esc(nextL.title)} →</a>` : "",
+      onCap: () => { const a = $("#capL"); if (a) a.onclick = e => { e.preventDefault(); show("lesson", nextL.id); }; },
       masteredMsg: nextL ? `Poți trece mai departe: <a href="#" id="nextL">${esc(nextL.title)} →</a> sau mai faci câteva.` : "Ai terminat roadmap-ul! Fă simularea profesoarei.",
       onMastered: () => { st.mastered = true; save(); setTimeout(() => { const a = $("#nextL"); if (a) a.onclick = e => { e.preventDefault(); show("lesson", nextL.id); }; }, 0); },
     });
@@ -361,8 +370,9 @@ function buildMini() {
   const by = (re, n = 1, f = () => true) => shuffle(Q.filter(q => q.type !== "open" && f(q) && re.test(q.prompt.replace(/<[^>]+>/g, " ")))).slice(0, n);
   const L = [];
   L.push(...shuffle(Q.filter(q => q.type === "match" && q.topic === "info_notiuni")).slice(0, 1));
-  L.push(GEN.make("code_len"), GEN.make("video"), GEN.make("order4"), GEN.make("odd_digits"), GEN.make("base_to_dec"));
+  L.push(GEN.make("code_len"), GEN.make("image_kb"), GEN.make("video"), GEN.make("order4"), GEN.make("odd_digits"), GEN.make("base_to_dec"));
   L.push(...by(/Tipul expresiei/i, 2, q => q.id.startsWith("site-")), ...by(/Valoarea expresiei/i, 2, q => q.id.startsWith("site-")));
+  L.push(...shuffle(Q.filter(q => q.type === "tf" && SUBJ.II(q.topic) && /tablou|Length|Reset|șir|fișier/i.test(q.prompt))).slice(0, 3));
   L.push(...by(/stat\.txt|Ce număr se scrie/i, 1));
   L.push(...by(/Rewrite|Assign|Close\(/i, 1, q => q.topic === "pas_fisiere" && q.type === "short"));
   return L.map(q => [SUBJ.II(q.topic) ? "II" : "I", q]);
@@ -430,7 +440,10 @@ function finishMock(list, res, kind) {
   ST.mocks.push({ kind, p: got, max, n: nota(scaled), t: Date.now() }); save();
   $("#mbox").innerHTML = `<div class="card"><h2>Rezultat: ${got} / ${max} p → nota ${nota(scaled)}</h2>
     <p>Subiectul I: ${per.I[0]}/${per.I[1]} · Subiectul II: ${per.II[0]}/${per.II[1]}</p>
-    <p class="mut">Nota e calculată proporțional, după tabelul de conversie al tezei. Mai jos sunt toți itemii, cu răspunsul corect. Cei greșiți au intrat automat în „Doar greșelile”.</p></div>` +
+    <p class="mut">Nota e calculată proporțional, după tabelul de conversie al tezei. Mai jos sunt toți itemii, cu răspunsul corect. Cei greșiți au intrat automat în „Doar greșelile”.</p></div>
+    <div class="card"><h3>Corectează-ți foaia ca profesoara</h3><p class="small">La fiecare problemă de calcul: <b>formula 1 p · calculele 1 p · răspunsul cu unitatea 1 p</b>. Pentru fiecare greșeală, notează pe foaie <b>tipul</b> ei:</p>
+    <div class="row">${["unitatea greșită", "uitat × 3 (color)", "minute → secunde", "sensul ordonării", "cifre nepermise în bază", "tip vs valoare", "apostrofuri / ; lipsă", "calcul"].map(t => `<span class="pill">${t}</span>`).join(" ")}</div>
+    <p class="small mut" style="margin-top:8px">Apoi „Doar greșelile”: începi cu tipul de greșeală care te-a costat cele mai multe puncte.</p></div>` +
     list.map(([sj, q], i) => { const r = res[i] || {}; const okk = q.type === "open" ? null : r.ok;
       return `<div class="card"><div class="small mut">Subiectul ${sj} · ${esc(q.source || "")} · ${q.points || 1} p</div><div style="white-space:pre-line">${q.prompt}</div>${q.code ? `<pre class="qcode">${esc(q.code)}</pre>` : ""}
       <div class="fb ${okk === null ? "neu" : okk ? "ok" : "bad"}">Răspunsul tău: <b>${esc(r.given ?? "(nerăspuns)")}</b><br>Corect: <b>${q.type === "open" ? "vezi soluția" : rightText(q)}</b>
