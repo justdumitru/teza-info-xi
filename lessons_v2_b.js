@@ -3,7 +3,7 @@
 window.LESSON_OVERRIDES = window.LESSON_OVERRIDES || {};
 
 // ---------------------------------------------------------------- L1
-LESSON_OVERRIDES.L1 = {
+window.LESSON_OVERRIDES.L1 = {
   title: "Pascal 1 · Tipuri de date simple și structurate, tipul unei expresii",
   pool: {
     topics: ["pas_tipuri"],
@@ -85,7 +85,7 @@ Close(G);</pre>
 };
 
 // ---------------------------------------------------------------- L2
-LESSON_OVERRIDES.L2 = {
+window.LESSON_OVERRIDES.L2 = {
   title: "Pascal 2 · Șiruri de caractere: Length, Copy, Pos, Delete, Insert",
   pool: {
     topics: ["pas_string"],
@@ -185,11 +185,12 @@ WriteLn(k, ' ', c);</pre>
 };
 
 // ---------------------------------------------------------------- L3
-LESSON_OVERRIDES.L3 = {
+window.LESSON_OVERRIDES.L3 = {
   title: "Pascal 3 · Fișiere text: Assign, Reset, Rewrite, Close și cele două programe",
   pool: {
     topics: ["pas_fisiere", "pas_program"],
-    exclude: "itemul|ln\\(|log|Kbit|smin|cuant|eșantion",
+    ids: ["site-exam-47", "site-pas-08"],
+    exclude: "itemul|\\bln\\(|\\blog\\b|log2|log<|Kbit|smin|cuant|e[șş]antion",
   },
   html: `
 <p>Un <b>fișier text</b> e un fișier pe disc (de exemplu <code>date.txt</code>) cu rânduri de text. Programul scrie și citește din el <b>exact ca de la tastatură și pe ecran</b>, doar că pune numele fișierului în față: <code>WriteLn(F, …)</code> în loc de <code>WriteLn(…)</code>.</p>
@@ -319,7 +320,7 @@ end.</pre>
 };
 
 // ---------------------------------------------------------------- L4
-LESSON_OVERRIDES.L4 = {
+window.LESSON_OVERRIDES.L4 = {
   title: "Pascal 4 · Tablouri unidimensionale: indici, parcurgere, sortare",
   pool: {
     topics: ["pas_tablou"],
@@ -393,12 +394,12 @@ for i := 2 to n do
 };
 
 // ---------------------------------------------------------------- L10
-LESSON_OVERRIDES.L10 = {
+window.LESSON_OVERRIDES.L10 = {
   title: "Asocieri · Noțiune ↔ definiție (cu definiția-capcană)",
   pool: {
     topics: ["info_notiuni", "info_teorie", "info_transmitere"],
     ids: ["man-match-12", "man-match-15", "man-match-16", "man-match-17", "man-match-18"],
-    exclude: "eșantion|esantion|cuante|ASCII|7-pozițional|EBCDIC|UNICODE|Internet|adres|#include|Item 9|Kbit",
+    exclude: "e[șş]antion|esantion|cuant|Δt|Δs|ASCII|7-pozițional|EBCDIC|UNICODE|Internet|adres|#include|Item 9|Kbit",
   },
   html: `
 <p>La teză primești 4 noțiuni și 5 definiții: <b>o definiție e în plus</b> (capcana). Nu trebuie să știi definițiile pe de rost cuvânt cu cuvânt, ci să recunoști <b>cuvântul-cheie</b> din fiecare. Lecția îți dă metoda și apoi definițiile din manual, grupate pe teme.</p>
@@ -461,6 +462,7 @@ LESSON_OVERRIDES.L10 = {
 <tr><td><b>Parametru informațional</b></td><td>caracteristica semnalului folosită pentru reprezentarea mesajelor</td></tr>
 <tr><td><b>Semnal discret</b> / <b>continuu</b></td><td>parametrul informațional ia <b>un număr finit</b> de valori / <b>orice valoare</b> dintr-un interval</td></tr>
 <tr><td><b>Modulare</b> / <b>demodulare</b></td><td>operația prin care parametrul semnalului continuu se modifică după semnalul discret / operația de <b>extragere</b> a semnalului discret din cel continuu</td></tr>
+<tr><td><b>Mediul fizic</b></td><td>conductorii, fibrele optice, eterul etc. prin care se propagă semnalele continue</td></tr>
 <tr><td><b>Capacitate de transmisie</b></td><td>caracteristica principală a unui sistem de transmisie, în <b>biți pe secundă</b></td></tr>
 </table>
 <p>Semnalele discrete se pot face prin: <b>niveluri de tensiune</b> (sus pentru 1, jos pentru 0), <b>prezență/absență de impuls</b> (impuls pentru 1, nimic pentru 0), <b>impuls pozitiv/negativ</b> (în sus pentru 1, în jos pentru 0).</p>
@@ -471,6 +473,7 @@ LESSON_OVERRIDES.L10 = {
 <h3>Pasul 6 · Numerația și Pascal (pentru asocierile din manual)</h3>
 <table class="t">
 <tr><th>Noțiunea</th><th>Definiția (manual)</th></tr>
+<tr><td><b>Cifre</b></td><td>simbolurile elementare prin care se reprezintă numerele</td></tr>
 <tr><td><b>Sistem de numerație</b></td><td>totalitatea regulilor de reprezentare a numerelor, împreună cu mulțimea cifrelor</td></tr>
 <tr><td><b>Baza</b></td><td>numărul cifrelor sistemului de numerație</td></tr>
 <tr><td><b>Pozițional</b> / <b>nepozițional</b></td><td>semnificația cifrei depinde de poziția ei / de exemplu sistemul roman (I, V, X, L, C, D, M)</td></tr>
@@ -496,7 +499,7 @@ Definiții: a) Reconstituirea mesajului din cod · b) Grup de opt biți · c) Un
 };
 
 // ---------------------------------------------------------------- L12
-LESSON_OVERRIDES.L12 = {
+window.LESSON_OVERRIDES.L12 = {
   title: "Opțional · Articole (record) și mulțimi (set)",
   pool: {
     topics: ["pas_articol", "pas_multime"],
@@ -522,6 +525,7 @@ X := E;              { copiază TOATE câmpurile lui E în X }
 X.Nota := X.Nota + 1;{ X.Nota = 10, E.Nota rămâne 9 }
 var L : array [1..30] of Elev;
 L[5].Nota := 8;      { nota elevului al cincilea }</pre>
+<p>Câmpurile de tip integer, real, char, boolean sunt <b>simple</b>; cele de tip string, tablou sau record sunt <b>structurate</b> (ca în lecția 1).</p>
 <p>Dacă un câmp e tot record (de exemplu <code>Aut : Autor</code> cu câmpul <code>Nume</code>), mergi cu puncte din aproape în aproape: <code>C.Aut.Nume</code>.</p>
 <div class="key"><b>Regula 2:</b> întâi <b>variabila</b>, apoi <b>punct</b>, apoi <b>câmpul</b>: <code>E.Nota</code> (nu Nota.E). La tablou de articole: <code>L[5].Nota</code>. <code>X := E</code> e permis dacă au același tip.</div>
 <details class="try"><summary>Încearcă: D1.Lung := 5; D1.Lat := 3; D2 := D1; D2.Lat := D2.Lat + 4; Ce valori au D2.Lung, D2.Lat și D1.Lat?</summary>D2 copiază 5 și 3, apoi D2.Lat = 7 → <b>5 7</b>. D1.Lat rămâne <b>3</b>.</details>
