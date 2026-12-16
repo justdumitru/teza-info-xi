@@ -175,6 +175,11 @@ kbd { font: 500 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 
 }
 .ltoggle { position: absolute; right: 14px; top: 12px; }
 /* desktop lat: lecția în stânga, exercițiile în dreapta */
+.try { background: var(--bg2); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+.try summary { color: var(--acc); }
+.step { display: flex; gap: 12px; margin: 14px 0; }
+.step .n { flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--accSoft); color: var(--acc); font-weight: 700; display: grid; place-items: center; font-size: 13px; }
+.key { border-left: 3px solid var(--acc); padding: 8px 14px; background: var(--accSoft); border-radius: 0 10px 10px 0; margin: 12px 0; }
 .lgrid { max-width: 860px; margin: 0 auto; }
 @media (min-width: 1200px) {
   .lgrid.quiz { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 22px; align-items: start; }
@@ -208,6 +213,9 @@ kbd { font: 500 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 
 <script>window.QUESTIONS = []; window.CORRECTIONS = [];</script>
 <script src="fisa.js" onerror=""></script>
 <script src="lessons.js" onerror=""></script>
+<script src="lessons_v2.js" onerror=""></script>
+<script src="lessons_v2_a.js" onerror=""></script>
+<script src="lessons_v2_b.js" onerror=""></script>
 <script src="gen.js" onerror=""></script>
 <script src="data/site.js" onerror=""></script>
 <script src="data/site_theory.js" onerror=""></script>

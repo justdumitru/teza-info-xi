@@ -66,6 +66,12 @@
   }
 
   const generators = {
+    pow2() {
+      const m = rnd(1, 10), n = 1 << m;
+      const thing = pick(["coduri binare diferite", "cuvinte binare distincte"]);
+      return { topic: "info_codificare", type: "numeric", prompt: `Câte ${thing} de lungime ${m} biți există? (ex: cu 2 biți: 00, 01, 10, 11)`, answer: [String(n)],
+        explanation: `Formula: n = 2<sup>m</sup>. Fiecare bit dublează numărul de coduri.<br>n = 2<sup>${m}</sup> = <b>${n}</b>`, points: 1 };
+    },
 
     order4() {
       // patru numere în baze diferite, valori distincte; elevul alege ordinea corectă
@@ -259,6 +265,7 @@
 
   window.GEN = {
     kinds: {
+      pow2: "Câte coduri cu m biți (2^m)",
       order4: "Ordonează 4 numere din baze diferite",
       compare2: "Semnul dintre două numere (<, =, >)",
       valid_bases: "În ce baze e scris corect numărul",

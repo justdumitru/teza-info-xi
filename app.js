@@ -198,20 +198,30 @@ function runSession(box, next, o = {}) {
 }
 // alege întrebări pentru un „pool”: întâi cele nelucrate / greșite, cu prioritate la weight mare; alternează cu generatorul
 function poolPicker(pool) {
-  const bank = Q.filter(q => q.type !== "open" && ((pool.topics || []).includes(q.topic) || (pool.ids || []).some(p => q.id.startsWith(p))));
+  // potrivire strictă: topic/id + (opțional) include/exclude pe textul întrebării; „warm” = exerciții generate ușoare la început
+  const txt = q => (q.prompt + " " + (q.code || "") + " " + (q.options || []).join(" ")).replace(/<[^>]+>/g, " ");
+  const inc = pool.include ? new RegExp(pool.include, "i") : null, exc = pool.exclude ? new RegExp(pool.exclude, "i") : null;
+  const bank = Q.filter(q => q.type !== "open" && ((pool.topics || []).includes(q.topic) || (pool.ids || []).some(p => q.id.startsWith(p)))
+    && (!inc || inc.test(txt(q))) && (!exc || !exc.test(txt(q))));
   const score = q => { const r = ST.q[q.id]; const w = q.weight || 2; if (!r) return 10 + w; if (r.streak === 0) return 8 + w; return w - r.streak * 2; };
   const used = new Set();
   let turn = 0;
+  const warm = (pool.warm || []).slice();
   return () => {
     turn++;
+    if (warm.length) return GEN.make(warm.shift());
     const useGen = pool.gen && pool.gen.length && (!bank.length || turn % 2 === 0);
     if (useGen) return GEN.make(pool.gen[Math.floor(Math.random() * pool.gen.length)]);
     const cand = bank.filter(q => !used.has(q.id));
-    if (!cand.length) { used.clear(); return bank.length ? shuffle(bank)[0] : null; }
+    if (!cand.length) { used.clear(); return bank.length ? shuffle(bank)[0] : (pool.gen ? GEN.make(pool.gen[0]) : null); }
     const best = shuffle(cand).sort((a, b) => score(b) - score(a))[0];
     used.add(best.id); return best;
   };
 }
+// numărul de întrebări din bancă pe care le folosește o lecție (pentru verificare)
+window.lessonBankCount = pool => { const txt = q => (q.prompt + " " + (q.code || "") + " " + (q.options || []).join(" ")).replace(/<[^>]+>/g, " ");
+  const inc = pool.include ? new RegExp(pool.include, "i") : null, exc = pool.exclude ? new RegExp(pool.exclude, "i") : null;
+  return Q.filter(q => q.type !== "open" && ((pool.topics || []).includes(q.topic) || (pool.ids || []).some(p => q.id.startsWith(p))) && (!inc || inc.test(txt(q))) && (!exc || !exc.test(txt(q)))); };
 
 // ---------- ROADMAP ----------
 const EXAM = new Date(2026, 11, 17, 9, 0, 0);   // teza: 17 decembrie, 9:00
@@ -418,6 +428,7 @@ views.stats = () => {
 };
 
 // ---------- pornire ----------
+if (window.LESSON_OVERRIDES) for (const l of LESSONS) if (LESSON_OVERRIDES[l.id]) Object.assign(l, LESSON_OVERRIDES[l.id]);
 loadQ();
 const [h0, h1] = (location.hash.slice(1) || "road").split("/");
 show(views[h0] ? h0 : "road", h1);
