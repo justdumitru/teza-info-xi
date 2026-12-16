@@ -220,13 +220,13 @@ window.LESSON_OVERRIDES.LB = {
 <tr><td>„câte cuvinte nu au fost utilizate”</td><td>2<sup>m</sup> − n</td><td>Informația 1</td></tr>
 <tr><td>„N mesaje”, „parole de 16 simboluri”, „câte încap în 12 KB”</td><td>V = N · I; la „câte încap” iei partea întreagă</td><td>Informația 1</td></tr>
 <tr><td>„ASCII extins” / „cod Gray”</td><td>ASCII extins = cod alfanumeric <b>8-pozițional</b>: 1 caracter = 8 biți = 1 B; 1 cifră zecimală în Gray = 4 biți</td><td>Informația 1</td></tr>
-<tr><td>„completați schema de transmitere”</td><td>Sursă → Codificator → <b>Modulator</b> → Mediul fizic (← perturbații) → Demodulator → <b>Decodificator</b> → Destinatar</td><td>Informația 3</td></tr>
+<tr><td>„completați schema de transmitere”</td><td>Sursă → Codificator → <b>Modulator</b> → Mediul fizic (← perturbații) → Demodulator → <b>Decodificator</b> → Destinatar</td><td>Asocieri (L10)</td></tr>
 <tr><td>„imagine monocromă / color, niveluri de luminanță”</td><td>I = m<sub>x</sub> · m<sub>y</sub> · log<sub>2</sub>n (× 3 la color)</td><td>Informația 2</td></tr>
 <tr><td>„film / tutorial, cadre pe secundă”</td><td>V = T · f · I (T în secunde)</td><td>Informația 2</td></tr>
 <tr><td>„ordonați”, „☐ (&lt;, &gt;, =)”, „uniți numerele egale”, „mai mari decât”</td><td>totul în baza 10, apoi compari</td><td>Numerație 1</td></tr>
 <tr><td>„conversiunea în sistemul binar / octal / hexazecimal”</td><td>împărțiri + înmulțiri; grupe de 3 / 4 biți</td><td>Numerație 2</td></tr>
 </table>
-<p class="mut small">Întrebările despre „baze care conțin cifra 7”, „cifre impare” și „(…)<sub>x</sub>” se învață mâine dimineață (Numerație 3). Dacă îți apar acum, apasă „Nu știu” și citește explicația.</p>
+<p class="mut small">„Baze care conțin cifra 7”, „cifre impare”, „(…)<sub>x</sub>”: le-ai învățat la Numerație 3.</p>
 
 <h3>Pasul 2 · Cei 4 pași pentru orice item</h3>
 <div class="step"><div class="n">1</div><div><b>Subliniezi datele</b> și <b>unitatea cerută</b> (biți / B / KB / Mbiți / MB / Gbiți). Verifică dacă scrie „color” și dacă durata e în minute.</div></div>

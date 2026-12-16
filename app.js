@@ -34,6 +34,7 @@ function loadQ() {
   for (const q of (window.QUESTIONS || [])) {
     if (!q || !q.id || seen.has(q.id) || !TOPICS[q.topic]) continue;   // C++ (cpp_*) și matricele nu se mai încarcă
     if (/matric|bidimensional/i.test(q.prompt + " " + (q.code || ""))) continue;
+    if (/#include|\bcout\b|\bcin\s*>>|printf|int main|ifstream|ofstream|VARIANTA C\+\+/.test(q.prompt + " " + (q.code || "") + " " + (q.answer || []).join(" "))) continue;   // clasa lucrează în Pascal
     seen.add(q.id); Q.push(q);
   }
   for (const c of (window.CORRECTIONS || [])) { const q = Q.find(x => x.id === c.id); if (q) Object.assign(q, c.patch); }
@@ -250,13 +251,13 @@ views.road = () => {
   $("#main").innerHTML = `<div class="card hero">
      <div class="pill">Teza · mâine, 9:00 · în ${untilExam()}</div>
      <h2 style="margin-top:12px">${done === 0 ? "Hai să începem." : done === LESSONS.length ? "Ai terminat roadmap-ul! " : "Continuă de unde ai rămas."}</h2>
-     <p>Planul de dimineață, 05:00–08:20. Pentru fiecare lecție: o citești → exerciții exact pe ea → <b>5 corecte din ultimele 6</b> → următoarea. Dacă o lecție îți ia mult peste timp, treci mai departe și revii la final.</p>
+     <p>Planul de dimineață, 05:00–08:20. Pentru fiecare lecție: o citești → exerciții exact pe ea → <b>5 corecte din ultimele 6</b> → următoarea. Fiecare lecție are cronometru: când expiră timpul, <b>treci mai departe</b>.</p>${window.CUT_ORDER ? `<p class="small" style="opacity:.85">${window.CUT_ORDER}</p>` : ""}
      <div class="stats"><div><b>${done}/${LESSONS.length}</b><span>lecții stăpânite</span></div><div><b>${answered}</b><span>răspunsuri date</span></div><div><b>${ST.xp}</b><span>XP</span></div>${ST.mocks.length ? `<div><b>${ST.mocks[ST.mocks.length - 1].n}</b><span>nota la ultima simulare</span></div>` : ""}</div>
      <div class="row" style="position:relative;z-index:1">${nx ? `<button class="btn" id="goNext">▶ ${esc(nx.title.split("·")[0].trim())}: ${esc((nx.title.split("·")[1] || "").trim())}</button>` : `<button class="btn" id="goMock2">Simularea profesoarei</button>`}<button class="btn sec" id="goForm">Formulele</button></div>
      <div class="bar" style="margin-top:16px;background:color-mix(in srgb, var(--heroInk) 15%, transparent)"><i style="width:${Math.round(done / LESSONS.length * 100)}%"></i></div></div>` +
     (window.MORNING ? window.MORNING.map(b => b.lessons.length
         ? block(b.id, `<span class="pill acc">${b.at}</span> ${b.title}`, b.note)
-        : `<div class="card"><div class="phase"><h3><span class="pill acc">${b.at}</span> ${b.title}</h3></div><p class="mut small" style="margin:0">${b.note}</p>${b.id === "B6" ? `<div class="row" style="margin-top:10px"><button class="btn sec" id="goWrong2">Doar greșelile</button><button class="btn sec" id="goForm2">Formulele</button></div>` : ""}</div>`).join("")
+        : `<div class="card"><div class="phase"><h3><span class="pill acc">${b.at}</span> ${b.title}</h3></div><p class="mut small" style="margin:0">${b.note}</p>${b.id === "B6" ? `<div class="row" style="margin-top:10px"><button class="btn" id="goMini">Mini-simulare 15 min</button><button class="btn sec" id="goWrong2">Doar greșelile</button><button class="btn sec" id="goForm2">Formulele</button></div>` : ""}</div>`).join("")
       + (LESSONS.some(l => l.when === "extra") ? block("extra", "Dacă îți rămâne timp", "Recapitulare amestecată sau simularea profesoarei (90 min).") : "")
      : block("seara", "Azi seara", "") + block("dimineata", "Mâine dimineață", "")) +
     `<div class="card"><div class="phase"><h3>${window.MORNING ? "Simularea profesoarei (dacă ai timp: 90 min)" : "Finalul"}</h3></div><div class="row"><button class="btn" id="goMock">Simularea profesoarei · 69 p · 90 min</button><button class="btn sec" id="goWrong">Doar greșelile</button></div>
@@ -266,6 +267,7 @@ views.road = () => {
   if ($("#goMock2")) $("#goMock2").onclick = () => show("mock");
   if ($("#goWrong2")) $("#goWrong2").onclick = () => { show("practice"); setTimeout(() => { $("#fMode").value = "wrong"; $("#go").click(); }, 0); };
   if ($("#goForm2")) $("#goForm2").onclick = () => show("fisa");
+  if ($("#goMini")) $("#goMini").onclick = () => show("mock", "mini");
   $("#goForm").onclick = () => show("fisa");
   $("#goMock").onclick = () => show("mock");
   $("#goWrong").onclick = () => { show("practice"); setTimeout(() => { $("#fMode").value = "wrong"; $("#go").click(); }, 0); };
@@ -275,9 +277,15 @@ views.lesson = (id) => {
   const L = LESSONS.find(l => l.id === id) || LESSONS[0];
   const st = ST.les[L.id] || (ST.les[L.id] = { done: 0, ok: 0 });
   const i = LESSONS.indexOf(L), nextL = LESSONS[i + 1];
-  $("#main").innerHTML = `<div class="lhead" style="max-width:none"><button class="btn sec small" id="back">← Roadmap</button><span class="pill acc">Lecția ${i + 1}/${LESSONS.length}</span><span class="pill">${L.min} min</span><span class="pill">${esc(L.pts)}</span>${st.mastered ? '<span class="pill okp">✓ stăpânită</span>' : ""}</div>
+  $("#main").innerHTML = `<div class="lhead" style="max-width:none"><button class="btn sec small" id="back">← Roadmap</button><span class="pill acc">Lecția ${i + 1}/${LESSONS.length}</span><span class="pill" id="ltimer">⏱ 0/${L.min} min</span><span class="pill">${esc(L.pts)}</span>${st.mastered ? '<span class="pill okp">✓ stăpânită</span>' : ""}</div>
     <div class="lgrid" id="lgrid"><div class="card" id="lcard"><h2>${esc(L.title)}</h2><div id="lbody">${L.html}</div>
-    <div class="row" style="margin-top:14px" id="lstart"><button class="btn" id="startEx">Am citit → exerciții</button><span class="mut small">Poți reciti lecția oricând în timpul exercițiilor.</span></div></div><div id="lbox"></div></div>`;
+    <div id="lstart"><div class="warn" style="margin-top:14px"><b>Înainte de exerciții, pe foaie (2–3 min):</b> fără să te uiți, rezolvă problema completă din lecție: <b>formula → calculele → răspunsul cu unitatea</b>. Abia apoi verifici și treci la exerciții.</div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="startEx">Am citit → exerciții</button><span class="mut small">Poți reciti lecția oricând în timpul exercițiilor.</span></div></div></div><div id="lbox"></div></div>`;
+  const t0 = Date.now(), cap = L.min * 60000;
+  clearInterval(window._lt); window._lt = setInterval(() => { const el = document.getElementById("ltimer"); if (!el) { clearInterval(window._lt); return; }
+    const used = Date.now() - t0, m = Math.floor(used / 60000);
+    el.textContent = `⏱ ${m}/${L.min} min`; el.classList.toggle("over", used > cap);
+    if (used > cap && !document.getElementById("overmsg") && nextL) { const b = document.getElementById("lbox"); if (b) { b.insertAdjacentHTML("afterbegin", `<div class="fb bad" id="overmsg">Timpul alocat lecției a trecut. Regula: <b>treci mai departe</b> (revii la final, dacă ai timp). <a href="#" id="overnext">${esc(nextL.title)} →</a></div>`); document.getElementById("overnext").onclick = e => { e.preventDefault(); show("lesson", nextL.id); }; } } }, 5000);
   $("#back").onclick = () => show("road");
   const setCollapsed = c => { $("#lcard").classList.toggle("collapsed", c); const t = $("#ltoggle"); if (t) t.textContent = c ? "Lecția ▾" : "Ascunde lecția ▴"; };
   $("#startEx").onclick = () => {
@@ -349,14 +357,28 @@ views.gen = () => {
 };
 
 // ---------- SIMULARE ----------
-views.mock = () => {
+function buildMini() {
+  const by = (re, n = 1, f = () => true) => shuffle(Q.filter(q => q.type !== "open" && f(q) && re.test(q.prompt.replace(/<[^>]+>/g, " ")))).slice(0, n);
+  const L = [];
+  L.push(...shuffle(Q.filter(q => q.type === "match" && q.topic === "info_notiuni")).slice(0, 1));
+  L.push(GEN.make("code_len"), GEN.make("video"), GEN.make("order4"), GEN.make("odd_digits"), GEN.make("base_to_dec"));
+  L.push(...by(/Tipul expresiei/i, 2, q => q.id.startsWith("site-")), ...by(/Valoarea expresiei/i, 2, q => q.id.startsWith("site-")));
+  L.push(...by(/stat\.txt|Ce număr se scrie/i, 1));
+  L.push(...by(/Rewrite|Assign|Close\(/i, 1, q => q.topic === "pas_fisiere" && q.type === "short"));
+  return L.map(q => [SUBJ.II(q.topic) ? "II" : "I", q]);
+}
+views.mock = (arg) => {
   const teacher = Q.filter(q => q.id.startsWith("site-exam-"));
   $("#main").innerHTML = `<div class="card"><h2>Simulare teză</h2>
    <p><b>Simularea profesoarei</b>: exact itemii și punctajul din simularea de pe site-ul ei (${teacher.reduce((s, q) => s + (q.points || 1), 0)} p, ${teacher.length} itemi). Cea mai apropiată de teza reală.</p>
    <p><b>Simulare nouă</b>: aceleași proporții (Subiectul I informație + numerație ≈ 36 p, Subiectul II Pascal ≈ 33 p), cu itemi aleși din toate sursele și din generator. O poți repeta de câte ori vrei.</p>
-   <p class="mut">Nu vezi răspunsurile pe parcurs; le vezi pe toate la final. Lucrează pe foaie, ca la teză, și citește atent condiția fiecărui item.</p>
-   <div class="row"><button class="btn" id="mT" ${teacher.length ? "" : "disabled"}>Simularea profesoarei (90 min)</button><button class="btn sec" id="mN">Simulare nouă (90 min)</button><button class="btn sec" id="mH">Simulare scurtă (45 min)</button></div>
+   <p class="mut">Nu vezi răspunsurile pe parcurs; le vezi pe toate la final. Lucrează pe foaie, ca la teză.</p>
+   ${window.READ_CHECK ? `<div class="warn"><b>Citește condiția (profesoara a insistat):</b><ul style="margin:6px 0 0">${READ_CHECK.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}
+   <div class="row" style="margin-top:12px"><button class="btn" id="mMini">Mini-simulare (15 min, un item din fiecare tip)</button></div>
+   <div class="row" style="margin-top:10px"><button class="btn sec" id="mT" ${teacher.length ? "" : "disabled"}>Simularea profesoarei (90 min)</button><button class="btn sec" id="mN">Simulare nouă (90 min)</button><button class="btn sec" id="mH">Simulare scurtă (45 min)</button></div>
    ${ST.mocks.length ? `<p class="small" style="margin-top:10px">Rezultate anterioare: ${ST.mocks.slice(-6).map(m => `${m.kind}: ${m.p}/${m.max} → nota ${m.n}`).join(" · ")}</p>` : ""}</div><div id="mbox"></div>`;
+  $("#mMini").onclick = () => startMock(buildMini(), 15, "mini");
+  if (arg === "mini") setTimeout(() => $("#mMini").click(), 0);
   $("#mT").onclick = () => startMock(teacher.map(q => [SUBJ.II(q.topic) ? "II" : "I", q]), 90, "profesoară");
   $("#mN").onclick = () => startMock(buildMock(1), 90, "nouă");
   $("#mH").onclick = () => startMock(buildMock(0.5), 45, "scurtă");

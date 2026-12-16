@@ -24,22 +24,37 @@ if (LO.L5) LO.L5.html += `
 // L12: nu mai e opțional
 if (LO.L12) LO.L12.title = (LO.L12.title || "").replace(/^Opțional\s*·\s*/, "Pascal 5 · ");
 
-// L10: schema de transmisie (4 puncte aproape garantate) — o punem sus, foarte vizibil
-if (LO.L10) LO.L10.html = `
-<div class="key"><b>Schema sistemului de transmitere (4 p, aproape sigur):</b><br>
-Sursă → <b>Codificator</b> (mesaje → cuvinte binare) → <b>Modulator</b> (semnale discrete → continue) → <b>Mediul fizic</b> (+ perturbații) → <b>Demodulator</b> (continue → discrete) → <b>Decodificator</b> (cuvinte binare → mesaje) → Destinatar<br>
-<span class="small">Truc de memorare: <b>Co-Mo-[mediu]-De-De</b>: „codific, modulez, … demodulez, decodific” (în oglindă).</span></div>` + (LO.L10.html || "");
+// L8: formularea din simularea profesoarei
+if (LO.L8) LO.L8.html += `<p class="mut small">Formulare de la profesoară: „Scrie <b>baza puterii</b> care exprimă numărul de coduri binare” → răspuns: <b>2</b> (pentru că numărul de coduri e 2<sup>m</sup>).</p>`;
+
+// L3: exercițiul pe foaie pentru programul cu fișier (≈7 p scrise de mână)
+if (LO.L3) { LO.L3.min = 25; LO.L3.html += `
+<div class="key"><b>Pe foaie, 10 minute (cel mai valoros exercițiu din Pascal):</b><br>
+Închide lecția. Scrie DIN MEMORIE programul „Orașe”: citește n de la tastatură, scrie n pe prima linie din <code>ORASE.TXT</code>, apoi citește n denumiri și scrie fiecare pe o linie. Compară cu Șablonul 1 și corectează. <b>Scrie-l de 2 ori.</b><br>
+Verifică-te: <code>var F: Text;</code> · <code>Assign(F, 'ORASE.TXT');</code> · <code>Rewrite(F);</code> · <code>ReadLn(n);</code> · <code>WriteLn(F, n);</code> · <code>for i := 1 to n do begin ReadLn(S); WriteLn(F, S); end;</code> · <code>Close(F);</code></div>`; }
+
+// L4: scurtat la ce se punctează; sortarea devine opțională
+if (LO.L4) { LO.L4.min = 8; LO.L4.title = "Pascal 4 · Tablouri unidimensionale (esențialul)";
+  LO.L4.html = `<div class="key"><b>Ce se punctează la teză (citește asta sigur):</b> numărul de componente = <b>sus − jos + 1</b> (<code>array[3..7]</code> → 5); indicii pot începe de la orice valoare (<code>A[1]</code> nu există în <code>array[2..6]</code>); toate componentele au <b>același tip</b>; indicele e de tip <b>ordinal</b> (un Real nu poate fi indice). Restul lecției (parcurgeri, sortare) e bine de știut, dar valorează puțin: citește-l doar dacă ești în grafic.</div>` + LO.L4.html; }
+
+if (LO.LB) LO.LB.min = 20;
+// L12: opțional (0 p în simularea profesoarei)
+if (LO.L12) LO.L12.title = "Opțional · Articole (record) și mulțimi (set): doar dacă ai timp";
 
 // ---------- PLANUL DE DIMINEAȚĂ: ordinea și orele ----------
 window.MORNING = [
-  { id: "B1", at: "05:00", title: "Trezire + Informația", note: "5 min: scrie din memorie formulele pe care le știi (chiar dacă puține). Apoi lecțiile.", lessons: ["L8", "L9"] },
-  { id: "B2", at: "05:35", title: "Sisteme de numerație", note: "Mecanic, sigur, multe puncte. Scrie calculele pe foaie.", lessons: ["L5", "L6", "L7"] },
-  { id: "B3", at: "06:20", title: "BAC 2024–2026 · itemii 1–2", note: "Profesoara ia 2 exerciții din BAC: aici le exersezi exact.", lessons: ["LB"] },
-  { id: "P",  at: "06:45", title: "Pauză 5 min", note: "Apă, mișcă-te, fără telefon.", lessons: [] },
-  { id: "B4", at: "06:50", title: "Pascal (Subiectul II)", note: "Tipuri și expresii, șiruri, fișiere + programul, tablouri, record/set.", lessons: ["L1", "L2", "L3", "L4", "L12"] },
-  { id: "B5", at: "08:00", title: "Asocieri + schema de transmitere", note: "Definițiile din manual; definiția-capcană.", lessons: ["L10"] },
-  { id: "B6", at: "08:10", title: "Final", note: "Doar greșelile (10 min) → formulele o dată → pleci. Fără material nou.", lessons: [] },
+  { id: "B1", at: "05:00", title: "Trezire + Informația", note: "Apă, lumină aprinsă. 5 min: scrie din memorie formulele pe care le știi. Apoi lecțiile.", lessons: ["L8", "L9"] },
+  { id: "P1", at: "05:35", title: "Pauză 3 min", note: "Ridică-te, apă.", lessons: [] },
+  { id: "B2", at: "05:38", title: "Sisteme de numerație", note: "Mecanic, sigur, multe puncte. Calculele pe foaie.", lessons: ["L5", "L6", "L7"] },
+  { id: "B3", at: "06:18", title: "BAC 2024–2026 · itemii 1–2", note: "Profesoara ia 2 exerciții din BAC. Dacă ești în urmă: doar 10 min aici.", lessons: ["LB"] },
+  { id: "P2", at: "06:38", title: "Pauză 7 min + mic dejun", note: "Mănâncă ceva acum (creierul are nevoie). Fără telefon.", lessons: [] },
+  { id: "B4", at: "06:45", title: "Pascal (Subiectul II, ≈33 p)", note: "Tipuri și expresii, șiruri, fișiere + programul pe foaie de 2 ori.", lessons: ["L1", "L2", "L3"] },
+  { id: "P3", at: "07:37", title: "Pauză 3 min", note: "", lessons: [] },
+  { id: "B5", at: "07:40", title: "Tablouri + asocieri + schema", note: "Tablouri: doar esențialul. Asocieri: definițiile din manual și definiția-capcană.", lessons: ["L4", "L10"] },
+  { id: "B6", at: "07:58", title: "Final: mini-simulare pe foaie (15 min) + greșeli (10 min)", note: "Un item din fiecare tip, cronometrat, scris pe foaie, apoi răspunzi în aplicație. Apoi „Doar greșelile”. La 08:25: formulele o dată, apoi pleci.", lessons: [] },
 ];
+window.CUT_ORDER = "Dacă ești în urmă, taie în ordinea asta: Opțional record/set → Tablouri (doar caseta) → BAC la 10 min. NU tăia niciodată: Informația 1–2, Numerație 1, Pascal 1–3.";
+window.READ_CHECK = ["E <b>color/RGB</b> sau monocrom? (× 3)", "Durata e în <b>minute</b>? (× 60)", "Ce <b>unitate</b> se cere? (biți / B / KB / Mbiți / MB / Gbiți)", "<b>Crescător</b> sau descrescător? Cu &lt; sau &gt;?", "„cele mai <b>mari</b> două” sau „cele mai <b>mici</b>”?", "Se cere <b>tipul</b> sau <b>valoarea</b> expresiei?", "La „câte încap”: <b>partea întreagă</b>.", "Scrie <b>formula → calculele → răspunsul cu unitatea</b>."];
 (function () {
   const order = window.MORNING.flatMap(b => b.lessons);
   const all = window.LESSONS;
