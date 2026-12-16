@@ -42,7 +42,10 @@ function loadQ() {
 // ---------- verificarea răspunsului ----------
 const strip = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ").replace(/[.;:!]+$/, "");
 function normNum(s) {
-  let x = String(s).trim().toUpperCase().replace(/\s+/g, "").replace(/,/g, ".");
+  let t0 = String(s).trim();
+  const mw = t0.match(/^([0-9]+(?:[.,][0-9]+)?)\s+[A-Za-zĂÂÎȘȚăâîșțŞşŢţ/ ]+$/);   // „25 pixeli”, „6 KB”, „1228 parole”
+  if (mw) t0 = mw[1];
+  let x = t0.toUpperCase().replace(/\s+/g, "").replace(/,/g, ".");
   x = x.replace(/^\((.*)\)(\d+)?$/, "$1");
   x = x.replace(/^([0-9]+(?:\.[0-9]+)?)(?:[KMGT](?:B|BIȚI|BITI|BITS|BIT|OCTEȚI|OCTETI)?|BIȚI|BITI|BITS|BIT|OCTEȚI|OCTETI|PAROLE|CUVINTE|CODURI|CADRE)$/, "$1");
   if (x.includes(".")) x = x.replace(/0+$/, "").replace(/\.$/, "");
