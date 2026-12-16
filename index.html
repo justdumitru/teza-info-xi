@@ -1,28 +1,38 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="ro" data-theme="auto">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Teza la informatică – clasa a XI-a (Pascal)</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#111214">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg: #f4f5f8; --bg2: #eceef3; --card: #ffffff; --ink: #0f172a; --ink2: #334155; --mut: #64748b; --line: #e3e6ec;
-  --acc: #4f46e5; --acc2: #7c3aed; --accSoft: #eef0ff; --ok: #059669; --okSoft: #e7f8f1; --bad: #dc2626; --badSoft: #fdeeee;
-  --warn: #b45309; --warnSoft: #fff7e8; --code: #0f172a; --codeInk: #e2e8f0;
-  --r: 16px; --r2: 12px; --sh: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.05); --sh2: 0 8px 30px rgba(79,70,229,.18);
+:root, [data-theme="light"] {
+  --bg: #f6f5f2; --bg2: #eeece7; --card: #ffffff; --ink: #17181a; --ink2: #3a3c40; --mut: #75777c; --line: #e4e2dc;
+  --acc: #1f6f54; --acc2: #1f6f54; --accSoft: #e6f1ec; --accInk: #ffffff; --ok: #1f7a4d; --okSoft: #e8f4ec; --bad: #b42318; --badSoft: #fbeceb;
+  --warn: #9a5b00; --warnSoft: #fbf3e4; --code: #1b1c1f; --codeInk: #e6e6e3; --hero: #17181a; --heroInk: #f6f5f2;
+  --r: 14px; --r2: 10px; --sh: 0 1px 0 rgba(0,0,0,.03), 0 1px 3px rgba(0,0,0,.05); --sh2: 0 2px 8px rgba(0,0,0,.08);
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: "JetBrains Mono", Consolas, "Cascadia Mono", monospace;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #111214; --bg2: #1a1b1e; --card: #16171a; --ink: #ecebe8; --ink2: #c9c8c4; --mut: #8d8c88; --line: #26272b;
+  --acc: #6cc59e; --acc2: #6cc59e; --accSoft: #1a2a23; --accInk: #0f1a15; --ok: #6cc59e; --okSoft: #15241d; --bad: #f08a80; --badSoft: #2a1716;
+  --warn: #e2b462; --warnSoft: #251f12; --code: #0c0d0f; --codeInk: #e6e6e3; --hero: #1c1d20; --heroInk: #ecebe8;
+  --sh: 0 0 0 1px rgba(255,255,255,.02); --sh2: 0 2px 10px rgba(0,0,0,.4); color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0b1020; --bg2: #111833; --card: #131a2e; --ink: #e8ecf6; --ink2: #c3cbe0; --mut: #8b95b0; --line: #232c48;
-    --acc: #8b8cff; --acc2: #b18cff; --accSoft: #1c2246; --ok: #34d399; --okSoft: #0f2a22; --bad: #f87171; --badSoft: #2e1517;
-    --warn: #fbbf24; --warnSoft: #2a2210; --code: #0a0f1d; --sh: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); --sh2: 0 8px 30px rgba(139,140,255,.18); }
+  [data-theme="auto"] {
+    --bg: #111214; --bg2: #1a1b1e; --card: #16171a; --ink: #ecebe8; --ink2: #c9c8c4; --mut: #8d8c88; --line: #26272b;
+    --acc: #6cc59e; --acc2: #6cc59e; --accSoft: #1a2a23; --accInk: #0f1a15; --ok: #6cc59e; --okSoft: #15241d; --bad: #f08a80; --badSoft: #2a1716;
+    --warn: #e2b462; --warnSoft: #251f12; --code: #0c0d0f; --codeInk: #e6e6e3; --hero: #1c1d20; --heroInk: #ecebe8;
+    --sh: 0 0 0 1px rgba(255,255,255,.02); --sh2: 0 2px 10px rgba(0,0,0,.4); color-scheme: dark;
+  }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -34,14 +44,15 @@ a:hover { text-decoration: underline; }
 .app { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
 .side { position: sticky; top: 0; height: 100vh; padding: 22px 16px; border-right: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; gap: 18px; }
 .brand { display: flex; gap: 12px; align-items: center; padding: 0 6px; }
-.logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; display: grid; place-items: center; font: 700 15px var(--mono); box-shadow: var(--sh2); flex: none; }
+.logo { width: 40px; height: 40px; border-radius: 11px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font: 600 14px var(--mono); flex: none; }
 .brand b { display: block; font-size: 15px; line-height: 1.2; }
 .brand span { font-size: 12.5px; color: var(--mut); }
 nav { display: flex; flex-direction: column; gap: 4px; }
 nav button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: var(--ink2); font-weight: 500; font-size: 14.5px; transition: background .15s, color .15s; }
-nav button .ic { width: 20px; text-align: center; font-size: 16px; }
+nav button .ic { width: 20px; text-align: center; font-size: 16px; font-family: var(--mono); opacity: .8; }
 nav button:hover { background: var(--bg2); }
 nav button.on { background: var(--accSoft); color: var(--acc); font-weight: 600; }
+.themebtn { margin-top: 2px; }
 .sidecard { margin-top: auto; padding: 14px; border-radius: var(--r2); background: var(--bg2); font-size: 13px; color: var(--ink2); }
 .sidecard .big { font-size: 22px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
 .topbar { display: none; }
@@ -70,8 +81,8 @@ h3 { font-size: 16.5px; margin: 14px 0 8px; letter-spacing: -.01em; }
 .mut { color: var(--mut); }
 .small { font-size: 13.5px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; padding: 10px 18px; border-radius: 11px; font-weight: 600; font-size: 14.5px; box-shadow: 0 2px 10px rgba(79,70,229,.25); transition: transform .08s, box-shadow .15s, opacity .15s; }
-.btn:hover { box-shadow: var(--sh2); }
+.btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--acc); color: var(--accInk); padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 14.5px; transition: transform .08s, filter .15s, opacity .15s; }
+.btn:hover { filter: brightness(1.08); }
 .btn:active { transform: scale(.97); }
 .btn.sec { background: var(--bg2); color: var(--ink); box-shadow: none; border: 1px solid var(--line); }
 .btn.sec:hover { background: var(--accSoft); color: var(--acc); }
@@ -109,17 +120,18 @@ label.opt input { width: 18px; height: 18px; accent-color: var(--acc); }
 .fb > b:first-child { font-size: 16px; }
 @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .bar { height: 8px; background: var(--bg2); border-radius: 99px; overflow: hidden; }
-.bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--acc), var(--acc2)); border-radius: 99px; transition: width .4s; }
+.bar > i { display: block; height: 100%; background: var(--acc); border-radius: 99px; transition: width .4s; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .timer { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--acc); }
 
 /* roadmap */
-.hero { background: linear-gradient(135deg, #4338ca, #7c3aed); color: #fff; border: 0; position: relative; overflow: hidden; }
-.hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,.08); }
-.hero h2 { color: #fff; font-size: 26px; }
-.hero p { color: rgba(255,255,255,.88); margin: 6px 0; }
-.hero .btn { background: #fff; color: #4338ca; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
-.hero .btn.sec { background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+.hero { background: var(--hero); color: var(--heroInk); border: 1px solid var(--line); position: relative; overflow: hidden; }
+.hero::after { content: "01 10 11"; position: absolute; right: 18px; top: 14px; font: 600 12px var(--mono); letter-spacing: .2em; opacity: .25; }
+.hero h2 { color: var(--heroInk); font-size: 26px; }
+.hero p { color: var(--heroInk); opacity: .8; margin: 6px 0; }
+.hero .pill { background: color-mix(in srgb, var(--heroInk) 12%, transparent) !important; color: var(--heroInk) !important; }
+.hero .btn { background: var(--heroInk); color: var(--hero); }
+.hero .btn.sec { background: transparent; color: var(--heroInk); border: 1px solid color-mix(in srgb, var(--heroInk) 30%, transparent); }
 .stats { display: flex; gap: 22px; flex-wrap: wrap; margin: 14px 0 16px; position: relative; z-index: 1; }
 .stats div b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
 .stats div span { font-size: 12.5px; opacity: .85; }
@@ -129,26 +141,28 @@ label.opt input { width: 18px; height: 18px; accent-color: var(--acc); }
 .lrow:first-of-type { border-top: 0; }
 .lnum { width: 36px; height: 36px; border-radius: 11px; background: var(--bg2); display: grid; place-items: center; font-weight: 700; flex: none; color: var(--ink2); }
 .lrow.done .lnum { background: var(--okSoft); color: var(--ok); }
-.lrow.next .lnum { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; box-shadow: var(--sh2); }
+.lrow.next .lnum { background: var(--acc); color: var(--accInk); }
 .lrow.next { background: var(--accSoft); border-radius: 12px; padding: 12px 10px; border-top-color: transparent; }
 .lrow b { font-weight: 600; }
 @media (max-width: 560px) { .lrow { flex-wrap: wrap; } .lrow .btn { width: 100%; } h2 { font-size: 20px; } .hero h2 { font-size: 22px; } .card { padding: 16px; } }
 </style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("teza_theme")||"auto"}catch(e){}</script>
 </head>
 <body>
-<div class="topbar"><div class="logo">01</div><b>Teza la informatică</b><span class="pill acc" id="tbxp">0 XP</span></div>
+<div class="topbar"><div class="logo">01</div><b>Teza la informatică</b><span class="pill acc" id="tbxp">0 XP</span><button class="btn sec small" onclick="cycleTheme()" aria-label="Temă">◐</button></div>
 <div class="app">
   <aside class="side">
     <div class="brand"><div class="logo">01</div><div><b>Teza la informatică</b><span>Clasa a XI-a · real · Pascal</span></div></div>
     <nav id="nav">
-      <button data-v="road"><span class="ic">🧭</span><span>Roadmap</span></button>
-      <button data-v="fisa"><span class="ic">📘</span><span>Teorie</span></button>
-      <button data-v="practice"><span class="ic">✍️</span><span>Exersează</span></button>
-      <button data-v="gen"><span class="ic">♾️</span><span>Generator</span></button>
-      <button data-v="mock"><span class="ic">⏱️</span><span>Simulare</span></button>
-      <button data-v="stats"><span class="ic">📈</span><span>Progres</span></button>
+      <button data-v="road"><span class="ic">◎</span><span>Roadmap</span></button>
+      <button data-v="fisa"><span class="ic">¶</span><span>Teorie</span></button>
+      <button data-v="practice"><span class="ic">✎</span><span>Exersează</span></button>
+      <button data-v="gen"><span class="ic">∞</span><span>Generator</span></button>
+      <button data-v="mock"><span class="ic">◷</span><span>Simulare</span></button>
+      <button data-v="stats"><span class="ic">▤</span><span>Progres</span></button>
     </nav>
     <div class="sidecard" id="sidecard"></div>
+    <button class="btn sec small themebtn" onclick="cycleTheme()">◐ Temă: <span class="themelbl">auto</span></button>
   </aside>
   <main id="main"></main>
 </div>

@@ -216,15 +216,15 @@ views.road = () => {
         <button class="btn ${isNext ? "" : "sec"}">${st.mastered ? "Repetă" : st.done ? "Continuă" : isNext ? "Începe →" : "Deschide"}</button></div>`; }).join("") + `</div>`;
   };
   $("#main").innerHTML = `<div class="card hero">
-     <div class="pill" style="background:rgba(255,255,255,.18);color:#fff">Teza · mâine, 9:00 · în ${untilExam()}</div>
-     <h2 style="margin-top:12px">${done === 0 ? "Hai să începem." : done === LESSONS.length ? "Ai terminat roadmap-ul! 🎉" : "Continuă de unde ai rămas."}</h2>
+     <div class="pill">Teza · mâine, 9:00 · în ${untilExam()}</div>
+     <h2 style="margin-top:12px">${done === 0 ? "Hai să începem." : done === LESSONS.length ? "Ai terminat roadmap-ul! " : "Continuă de unde ai rămas."}</h2>
      <p>Lecție scurtă → exerciții exact pe ea → <b>5 corecte din ultimele 6</b> → următoarea.</p>
      <div class="stats"><div><b>${done}/${LESSONS.length}</b><span>lecții stăpânite</span></div><div><b>${answered}</b><span>răspunsuri date</span></div><div><b>${ST.xp}</b><span>XP</span></div>${ST.mocks.length ? `<div><b>${ST.mocks[ST.mocks.length - 1].n}</b><span>nota la ultima simulare</span></div>` : ""}</div>
      <div class="row" style="position:relative;z-index:1">${nx ? `<button class="btn" id="goNext">▶ ${esc(nx.title.split("·")[0].trim())}: ${esc((nx.title.split("·")[1] || "").trim())}</button>` : `<button class="btn" id="goMock2">Simularea profesoarei</button>`}<button class="btn sec" id="goForm">Formulele</button></div>
-     <div class="bar" style="margin-top:16px;background:rgba(255,255,255,.2)"><i style="width:${Math.round(done / LESSONS.length * 100)}%;background:#fff"></i></div></div>` +
-    block("seara", "🌙 Azi seara", "Partea „mecanică”, bună pentru când ești obosit: formule, baze, BAC recent (≈36 p + 2 itemi BAC), apoi primii pași de Pascal.") +
-    block("dimineata", "☀️ Mâine dimineață", "Odihnit: Pascal cu fișiere și program (≈33 p), asocieri, amestec, apoi simularea profesoarei.") +
-    `<div class="card"><div class="phase"><h3>🎯 Finalul</h3></div><div class="row"><button class="btn" id="goMock">Simularea profesoarei · 69 p · 90 min</button><button class="btn sec" id="goWrong">Doar greșelile</button></div>
+     <div class="bar" style="margin-top:16px;background:color-mix(in srgb, var(--heroInk) 15%, transparent)"><i style="width:${Math.round(done / LESSONS.length * 100)}%"></i></div></div>` +
+    block("seara", "Azi seara", "Partea „mecanică”, bună pentru când ești obosit: formule, baze, BAC recent (≈36 p + 2 itemi BAC), apoi primii pași de Pascal.") +
+    block("dimineata", "Mâine dimineață", "Odihnit: Pascal cu fișiere și program (≈33 p), asocieri, amestec, apoi simularea profesoarei.") +
+    `<div class="card"><div class="phase"><h3>Finalul</h3></div><div class="row"><button class="btn" id="goMock">Simularea profesoarei · 69 p · 90 min</button><button class="btn sec" id="goWrong">Doar greșelile</button></div>
      <p class="mut small" style="margin-top:10px">Ultimele 15–20 de minute înainte de teză: fără material nou. Doar formulele. Și dormi minimum 7 ore: somnul fixează ce ai învățat azi.</p></div>`;
   $("#main").querySelectorAll(".lrow").forEach(r => r.querySelector("button").onclick = () => show("lesson", r.dataset.l));
   if ($("#goNext")) $("#goNext").onclick = () => show("lesson", nx.id);
@@ -238,7 +238,7 @@ views.lesson = (id) => {
   const L = LESSONS.find(l => l.id === id) || LESSONS[0];
   const st = ST.les[L.id] || (ST.les[L.id] = { done: 0, ok: 0 });
   const i = LESSONS.indexOf(L), nextL = LESSONS[i + 1];
-  $("#main").innerHTML = `<div class="card"><div class="row" style="margin-bottom:6px"><span class="pill acc">Lecția ${i + 1} / ${LESSONS.length}</span><span class="pill">⏱ ${L.min} min</span><span class="pill">🎯 ${esc(L.pts)}</span>${st.mastered ? '<span class="pill" style="color:var(--ok)">✓ stăpânită</span>' : ""}</div><h2>${esc(L.title)}</h2>${L.html}
+  $("#main").innerHTML = `<div class="card"><div class="row" style="margin-bottom:6px"><span class="pill acc">Lecția ${i + 1} / ${LESSONS.length}</span><span class="pill">${L.min} min</span><span class="pill">${esc(L.pts)}</span>${st.mastered ? '<span class="pill" style="color:var(--ok)">✓ stăpânită</span>' : ""}</div><h2>${esc(L.title)}</h2>${L.html}
     <div class="row" style="margin-top:10px"><button class="btn" id="startEx">Am citit → exerciții</button><button class="btn sec" id="back">← Roadmap</button></div></div><div id="lbox"></div>`;
   $("#back").onclick = () => show("road");
   $("#startEx").onclick = () => {
@@ -400,3 +400,9 @@ loadQ();
 const [h0, h1] = (location.hash.slice(1) || "road").split("/");
 show(views[h0] ? h0 : "road", h1);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// ---------- temă: auto / luminos / întunecat ----------
+const THEMES = ["auto", "light", "dark"], THEME_LBL = { auto: "auto", light: "luminoasă", dark: "întunecată" };
+function paintTheme() { const t = document.documentElement.dataset.theme || "auto"; document.querySelectorAll(".themelbl").forEach(e => e.textContent = THEME_LBL[t]); }
+window.cycleTheme = () => { const t = document.documentElement.dataset.theme || "auto"; const n = THEMES[(THEMES.indexOf(t) + 1) % 3]; document.documentElement.dataset.theme = n; try { localStorage.setItem("teza_theme", n); } catch (e) {} paintTheme(); };
+paintTheme();
