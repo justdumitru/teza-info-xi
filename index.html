@@ -56,7 +56,11 @@ nav button.on { background: var(--accSoft); color: var(--acc); font-weight: 600;
 .sidecard { margin-top: auto; padding: 14px; border-radius: var(--r2); background: var(--bg2); font-size: 13px; color: var(--ink2); }
 .sidecard .big { font-size: 22px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
 .topbar { display: none; }
-main { padding: 32px 40px 60px; max-width: 920px; width: 100%; }
+main { padding: 32px clamp(20px, 4vw, 56px) 60px; max-width: 1240px; width: 100%; margin: 0 auto; }
+main:not(.wide) > * { max-width: 900px; margin-left: auto; margin-right: auto; }
+main:not(.wide) > .grid { max-width: 900px; }
+main.wide { max-width: 1440px; }
+.narrow { max-width: 860px; margin-left: auto; margin-right: auto; }
 
 @media (max-width: 860px) {
   .app { display: block; }
@@ -164,10 +168,21 @@ kbd { font: 500 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 
 .lhead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
 .pill.okp { color: var(--ok); background: var(--okSoft); }
 #lcard { position: relative; }
-#lcard.collapsed #lbody { display: none; }
-#lcard.collapsed h2 { margin: 0; font-size: 17px; padding-right: 110px; }
-#lcard.collapsed { padding: 14px 18px; }
+@media (max-width: 1199px) {
+  #lcard.collapsed #lbody { display: none; }
+  #lcard.collapsed h2 { margin: 0; font-size: 17px; padding-right: 110px; }
+  #lcard.collapsed { padding: 14px 18px; }
+}
 .ltoggle { position: absolute; right: 14px; top: 12px; }
+/* desktop lat: lecția în stânga, exercițiile în dreapta */
+.lgrid { max-width: 860px; margin: 0 auto; }
+@media (min-width: 1200px) {
+  .lgrid.quiz { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 22px; align-items: start; }
+  .lgrid.quiz #lcard { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; margin: 0; }
+  .lgrid.quiz .ltoggle { display: none; }
+  .lgrid.quiz #lbox .card { margin-bottom: 16px; }
+}
+@media (min-width: 1600px) { body { font-size: 16.5px; } .qp { font-size: 18.5px; } h2 { font-size: 24px; } }
 @media (max-width: 860px) { .qp { font-size: 16.5px; } }
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("teza_theme")||"auto"}catch(e){}</script>

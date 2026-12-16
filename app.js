@@ -155,6 +155,7 @@ function show(v, arg) {
   document.onkeydown = null;
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   $("#main").innerHTML = ""; views[v](arg); window.scrollTo(0, 0); refreshSide();
+  $("#main").classList.toggle("wide", v === "lesson");
   history.replaceState(null, "", "#" + v + (arg ? "/" + arg : ""));
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.v));
@@ -259,16 +260,16 @@ views.lesson = (id) => {
   const L = LESSONS.find(l => l.id === id) || LESSONS[0];
   const st = ST.les[L.id] || (ST.les[L.id] = { done: 0, ok: 0 });
   const i = LESSONS.indexOf(L), nextL = LESSONS[i + 1];
-  $("#main").innerHTML = `<div class="lhead"><button class="btn sec small" id="back">← Roadmap</button><span class="pill acc">Lecția ${i + 1}/${LESSONS.length}</span><span class="pill">${L.min} min</span><span class="pill">${esc(L.pts)}</span>${st.mastered ? '<span class="pill okp">✓ stăpânită</span>' : ""}</div>
-    <div class="card" id="lcard"><h2>${esc(L.title)}</h2><div id="lbody">${L.html}</div>
-    <div class="row" style="margin-top:14px" id="lstart"><button class="btn" id="startEx">Am citit → exerciții</button><span class="mut small">Poți reciti lecția oricând în timpul exercițiilor.</span></div></div><div id="lbox"></div>`;
+  $("#main").innerHTML = `<div class="lhead" style="max-width:none"><button class="btn sec small" id="back">← Roadmap</button><span class="pill acc">Lecția ${i + 1}/${LESSONS.length}</span><span class="pill">${L.min} min</span><span class="pill">${esc(L.pts)}</span>${st.mastered ? '<span class="pill okp">✓ stăpânită</span>' : ""}</div>
+    <div class="lgrid" id="lgrid"><div class="card" id="lcard"><h2>${esc(L.title)}</h2><div id="lbody">${L.html}</div>
+    <div class="row" style="margin-top:14px" id="lstart"><button class="btn" id="startEx">Am citit → exerciții</button><span class="mut small">Poți reciti lecția oricând în timpul exercițiilor.</span></div></div><div id="lbox"></div></div>`;
   $("#back").onclick = () => show("road");
   const setCollapsed = c => { $("#lcard").classList.toggle("collapsed", c); const t = $("#ltoggle"); if (t) t.textContent = c ? "Lecția ▾" : "Ascunde lecția ▴"; };
   $("#startEx").onclick = () => {
     $("#lstart").remove();
     $("#lcard").insertAdjacentHTML("afterbegin", `<button class="btn sec small ltoggle" id="ltoggle">Lecția ▾</button>`);
     $("#ltoggle").onclick = () => setCollapsed(!$("#lcard").classList.contains("collapsed"));
-    setCollapsed(true);
+    setCollapsed(true); $("#lgrid").classList.add("quiz");
     const pick = poolPicker(L.pool);
     runSession($("#lbox"), () => pick(), {
       mastery: { need: 5, of: 6 },
