@@ -43,7 +43,7 @@ if (LO.L12) LO.L12.title = "Opțional · Articole (record) și mulțimi (set): d
 
 // Cum scrii răspunsul pe foaie (puncte pierdute din formă)
 const FMT = {
-  L1: "Tipul se scrie exact: <b>Integer / Real / Boolean / String / Char / Text</b>. Valoarea unui <code>/</code> e Real: scrie <b>3.0</b>, nu 3. Boolean: <b>True</b> / <b>False</b>.",
+  L1: "La teză nu ai listă din care să alegi: scrii singur numele tipului, exact: <b>Integer / Real / Boolean / String / Char / Text</b>. Valoarea unui <code>/</code> e Real: scrie <b>3.0</b>, nu 3. Boolean: <b>True</b> / <b>False</b>.",
   L2: "Un rezultat String se scrie <b>între apostrofuri</b>: <b>'ial'</b>. Un rezultat Integer (Length, Pos) se scrie fără apostrofuri. Boolean: <b>True</b> / <b>False</b>.",
   L3: "Fiecare instrucțiune se termină cu <b>;</b> (înainte de <code>end.</code> nu e obligatoriu). Declari <b>var F : Text;</b>. Numele fișierului e între apostrofuri: <b>'ORASE.TXT'</b>. Nu uita <b>Close(F);</b> la final.",
   L5: "Scrie forma dezvoltată (cifră · baza<sup>poziție</sup>), apoi valoarea cu baza ca indice: <b>(305,6)<sub>8</sub> = 197,75<sub>10</sub></b>. La ordonare scrii literele cu semnul cerut: <b>C &lt; D &lt; A &lt; B</b> (crescător) sau cu &gt; (descrescător).",
