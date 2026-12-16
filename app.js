@@ -82,8 +82,8 @@ function rightText(q) {
 function renderQ(box, q, opts = {}) {
   const { onDone, mock } = opts;
   box.innerHTML = `
-   <div class="row small"><span class="tag">${esc(TOPICS[q.topic] || q.topic)}</span><span class="tag">${esc(q.source || "")}</span>${q.points ? `<span class="tag">${q.points} p</span>` : ""}</div>
-   <div class="qp" style="margin:10px 0;white-space:pre-line">${q.prompt}</div>
+   <div class="qmeta">${esc(q.source || TOPICS[q.topic] || "")}${q.points ? ` · ${q.points} p` : ""}</div>
+   <div class="qp">${q.prompt}</div>
    ${q.code ? `<pre class="qcode">${esc(q.code)}</pre>` : ""}
    ${q.hint && !mock ? `<details class="small"><summary>Indiciu</summary>${q.hint}</details>` : ""}
    <div class="qa"></div><div class="qf"></div>`;
@@ -98,6 +98,9 @@ function renderQ(box, q, opts = {}) {
     onDone && onDone(ok, given, selfPts);
   };
   const T = q.type;
+  box._reveal = () => { if (answered || T === "open") return; finish(false, "(nu știu)"); };
+  box._answered = () => answered;
+  box._key = null;
   if (T === "mcq") {
     (q.options || []).forEach(o => {
       const b = document.createElement("button"); b.className = "opt"; b.innerHTML = esc(o);
@@ -107,8 +110,11 @@ function renderQ(box, q, opts = {}) {
         finish(ok, o); };
       qa.appendChild(b);
     });
+    const btns = [...qa.querySelectorAll(".opt")];
+    box._key = k => { const i = /^[1-9]$/.test(k) ? +k - 1 : "abcdefgh".indexOf(k.toLowerCase()); if (btns[i]) btns[i].click(); };
   } else if (T === "tf") {
     qa.innerHTML = `<div class="row"><button class="btn sec" data-a="A">A · adevărat</button><button class="btn sec" data-a="F">F · fals</button></div>`;
+    box._key = k => { const b = qa.querySelector(`[data-a="${k.toUpperCase()}"]`); if (b) b.click(); };
     qa.querySelectorAll("button").forEach(b => b.onclick = () => { const ok = check(q, b.dataset.a); b.style.background = ok ? "var(--okSoft)" : "var(--badSoft)"; b.style.color = ok ? "var(--ok)" : "var(--bad)"; finish(ok, b.dataset.a); });
   } else if (T === "multi") {
     qa.innerHTML = `<p class="mut small">Bifează TOATE variantele corecte.</p>` + q.options.map((o, i) => `<label class="opt"><input type="checkbox" value="${i}"> ${esc(o)}</label>`).join("") + `<button class="btn" style="margin-top:6px">Verifică</button>`;
@@ -157,20 +163,35 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.da
 // next(): întoarce următoarea întrebare; mastery: {need, of} = câte corecte din ultimele „of”
 function runSession(box, next, o = {}) {
   const S = { done: 0, ok: 0, recent: [] };
+  const of = o.mastery?.of || 6;
+  const dots = () => `<span class="dots" title="ultimele ${of} răspunsuri">${Array.from({ length: of }, (_, k) => { const v = S.recent[k]; return `<i class="${v === undefined ? "" : v ? "y" : "n"}"></i>`; }).join("")}</span>`;
   const draw = () => {
     const q = next(S);
     if (!q) { box.innerHTML = `<div class="card"><h3>Gata, nu mai sunt întrebări aici.</h3><p>${S.ok} / ${S.done} corecte.</p>${o.after || ""}</div>`; o.onEnd && o.onEnd(S); return; }
-    box.innerHTML = `<div class="card"><div class="row mut small" style="justify-content:space-between"><span>Întrebarea ${S.done + 1}</span><span id="sscore">${S.ok} / ${S.done} corecte${o.mastery ? ` · ținta: ${o.mastery.need} din ultimele ${o.mastery.of}` : ""}</span></div><div id="qb"></div>
-      <div class="row" style="margin-top:12px"><button class="btn" id="nx">Următoarea →</button><span class="mut small">(sau Enter)</span>${o.extraBtn || ""}</div><div id="mbanner"></div></div>`;
+    box.innerHTML = `<div class="card qcard">
+      <div class="qhead">${o.mastery ? dots() : ""}<span class="mut small" id="sscore">${S.ok}/${S.done} corecte${o.mastery ? ` · ținta ${o.mastery.need} din ${of}` : ""}</span><span style="flex:1"></span>${o.extraBtn || ""}</div>
+      <div id="qb"></div>
+      <div class="qactions"><button class="btn sec small" id="idk">Nu știu → arată rezolvarea</button></div>
+      <div id="mbanner"></div>
+      <div id="qnext" class="hidden"><button class="btn wide" id="nx">Următoarea <kbd>Enter</kbd></button></div></div>`;
+    const qb = $("#qb");
     let ans = false;
-    renderQ($("#qb"), q, { onDone: ok => {
-      S.done++; if (ok) S.ok++; S.recent.push(!!ok); if (S.recent.length > (o.mastery?.of || 6)) S.recent.shift();
-      $("#sscore").textContent = `${S.ok} / ${S.done} corecte`;
-      if (o.mastery && S.recent.length >= o.mastery.of && S.recent.filter(Boolean).length >= o.mastery.need) { o.onMastered && o.onMastered(S); $("#mbanner").innerHTML = `<div class="fb ok" style="margin-top:10px"><b>Stăpânit ✓</b> ${o.masteredMsg || ""}</div>`; }
-      setTimeout(() => ans = true, 250);
+    renderQ(qb, q, { onDone: ok => {
+      S.done++; if (ok) S.ok++; S.recent.push(!!ok); if (S.recent.length > of) S.recent.shift();
+      $("#sscore").textContent = `${S.ok}/${S.done} corecte${o.mastery ? ` · ținta ${o.mastery.need} din ${of}` : ""}`;
+      const d = box.querySelector(".dots"); if (d) d.outerHTML = dots();
+      $(".qactions").classList.add("hidden"); $("#qnext").classList.remove("hidden");
+      if (o.mastery && S.recent.length >= of && S.recent.filter(Boolean).length >= o.mastery.need) { o.onMastered && o.onMastered(S); $("#mbanner").innerHTML = `<div class="fb ok"><b>Stăpânit ✓</b> ${o.masteredMsg || ""}</div>`; }
+      setTimeout(() => { ans = true; const n = $("#qnext"); if (n && n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ behavior: "smooth", block: "end" }); }, 200);
     } });
+    $("#idk").onclick = () => qb._reveal && qb._reveal();
     $("#nx").onclick = draw;
-    document.onkeydown = e => { if (e.key === "Enter" && ans && e.target.tagName !== "TEXTAREA" && e.target.tagName !== "SELECT") { e.preventDefault(); draw(); } };
+    document.onkeydown = e => {
+      const tag = e.target.tagName;
+      if (e.key === "Enter" && ans && tag !== "TEXTAREA" && tag !== "SELECT") { e.preventDefault(); draw(); return; }
+      if (!ans && qb._key && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT" && e.key.length === 1 && !e.ctrlKey && !e.metaKey) qb._key(e.key);
+    };
+    const top = box.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.6) box.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   draw();
 }
@@ -238,23 +259,23 @@ views.lesson = (id) => {
   const L = LESSONS.find(l => l.id === id) || LESSONS[0];
   const st = ST.les[L.id] || (ST.les[L.id] = { done: 0, ok: 0 });
   const i = LESSONS.indexOf(L), nextL = LESSONS[i + 1];
-  $("#main").innerHTML = `<div class="card"><div class="row" style="margin-bottom:6px"><span class="pill acc">Lecția ${i + 1} / ${LESSONS.length}</span><span class="pill">${L.min} min</span><span class="pill">${esc(L.pts)}</span>${st.mastered ? '<span class="pill" style="color:var(--ok)">✓ stăpânită</span>' : ""}</div><h2>${esc(L.title)}</h2>${L.html}
-    <div class="row" style="margin-top:10px"><button class="btn" id="startEx">Am citit → exerciții</button><button class="btn sec" id="back">← Roadmap</button></div></div><div id="lbox"></div>`;
+  $("#main").innerHTML = `<div class="lhead"><button class="btn sec small" id="back">← Roadmap</button><span class="pill acc">Lecția ${i + 1}/${LESSONS.length}</span><span class="pill">${L.min} min</span><span class="pill">${esc(L.pts)}</span>${st.mastered ? '<span class="pill okp">✓ stăpânită</span>' : ""}</div>
+    <div class="card" id="lcard"><h2>${esc(L.title)}</h2><div id="lbody">${L.html}</div>
+    <div class="row" style="margin-top:14px" id="lstart"><button class="btn" id="startEx">Am citit → exerciții</button><span class="mut small">Poți reciti lecția oricând în timpul exercițiilor.</span></div></div><div id="lbox"></div>`;
   $("#back").onclick = () => show("road");
+  const setCollapsed = c => { $("#lcard").classList.toggle("collapsed", c); const t = $("#ltoggle"); if (t) t.textContent = c ? "Lecția ▾" : "Ascunde lecția ▴"; };
   $("#startEx").onclick = () => {
-    $("#startEx").disabled = true;
+    $("#lstart").remove();
+    $("#lcard").insertAdjacentHTML("afterbegin", `<button class="btn sec small ltoggle" id="ltoggle">Lecția ▾</button>`);
+    $("#ltoggle").onclick = () => setCollapsed(!$("#lcard").classList.contains("collapsed"));
+    setCollapsed(true);
     const pick = poolPicker(L.pool);
     runSession($("#lbox"), () => pick(), {
       mastery: { need: 5, of: 6 },
-      masteredMsg: nextL ? `Poți trece la lecția următoare: <a href="#" id="nextL">${esc(nextL.title)} →</a> sau mai faci câteva.` : "Ai terminat roadmap-ul! Fă simularea profesoarei.",
+      masteredMsg: nextL ? `Poți trece mai departe: <a href="#" id="nextL">${esc(nextL.title)} →</a> sau mai faci câteva.` : "Ai terminat roadmap-ul! Fă simularea profesoarei.",
       onMastered: () => { st.mastered = true; save(); setTimeout(() => { const a = $("#nextL"); if (a) a.onclick = e => { e.preventDefault(); show("lesson", nextL.id); }; }, 0); },
-      extraBtn: `<button class="btn sec" id="relook">↑ recitește lecția</button>`,
     });
-    const origRecord = st;
-    const obs = new MutationObserver(() => { const b = $("#relook"); if (b) b.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" }); });
-    obs.observe($("#lbox"), { childList: true, subtree: true });
-    // contorizare pe lecție
-    const oldRecord = window._recHook; window._recHook = (ok) => { origRecord.done++; if (ok) origRecord.ok++; save(); };
+    window._recHook = (ok) => { st.done++; if (ok) st.ok++; save(); };
   };
 };
 // leagă contorul lecției de record()
