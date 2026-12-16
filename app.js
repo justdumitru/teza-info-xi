@@ -240,7 +240,7 @@ views.road = () => {
   const answered = Object.values(ST.q).reduce((s, r) => s + r.s, 0) + Object.values(ST.gen).reduce((s, g) => s + g.c + g.w, 0);
   const block = (when, title, sub) => {
     const ls = LESSONS.filter(l => l.when === when);
-    return `<div class="card"><div class="phase"><h3>${title}</h3><span class="pill">${ls.reduce((s, l) => s + l.min, 0)} min</span></div><p class="mut small" style="margin:-6px 0 8px">${sub}</p>` + ls.map(l => {
+    return `<div class="card"><div class="phase"><h3>${title}</h3><span class="pill">${ls.reduce((s, l) => s + l.min, 0)} min</span></div>${sub ? `<p class="mut small" style="margin:-6px 0 8px">${sub}</p>` : ""}` + ls.map(l => {
       const st = ST.les[l.id] || {}; const n = LESSONS.indexOf(l) + 1; const isNext = nx && nx.id === l.id;
       return `<div class="lrow ${st.mastered ? "done" : ""} ${isNext ? "next" : ""}" data-l="${l.id}">
         <div class="lnum">${st.mastered ? "✓" : n}</div>
@@ -250,17 +250,22 @@ views.road = () => {
   $("#main").innerHTML = `<div class="card hero">
      <div class="pill">Teza · mâine, 9:00 · în ${untilExam()}</div>
      <h2 style="margin-top:12px">${done === 0 ? "Hai să începem." : done === LESSONS.length ? "Ai terminat roadmap-ul! " : "Continuă de unde ai rămas."}</h2>
-     <p>Lecție scurtă → exerciții exact pe ea → <b>5 corecte din ultimele 6</b> → următoarea.</p>
+     <p>Planul de dimineață, 05:00–08:20. Pentru fiecare lecție: o citești → exerciții exact pe ea → <b>5 corecte din ultimele 6</b> → următoarea. Dacă o lecție îți ia mult peste timp, treci mai departe și revii la final.</p>
      <div class="stats"><div><b>${done}/${LESSONS.length}</b><span>lecții stăpânite</span></div><div><b>${answered}</b><span>răspunsuri date</span></div><div><b>${ST.xp}</b><span>XP</span></div>${ST.mocks.length ? `<div><b>${ST.mocks[ST.mocks.length - 1].n}</b><span>nota la ultima simulare</span></div>` : ""}</div>
      <div class="row" style="position:relative;z-index:1">${nx ? `<button class="btn" id="goNext">▶ ${esc(nx.title.split("·")[0].trim())}: ${esc((nx.title.split("·")[1] || "").trim())}</button>` : `<button class="btn" id="goMock2">Simularea profesoarei</button>`}<button class="btn sec" id="goForm">Formulele</button></div>
      <div class="bar" style="margin-top:16px;background:color-mix(in srgb, var(--heroInk) 15%, transparent)"><i style="width:${Math.round(done / LESSONS.length * 100)}%"></i></div></div>` +
-    block("seara", "Azi seara", "Partea „mecanică”, bună pentru când ești obosit: formule, baze, BAC recent (≈36 p + 2 itemi BAC), apoi primii pași de Pascal.") +
-    block("dimineata", "Mâine dimineață", "Odihnit: Pascal cu fișiere și program (≈33 p), asocieri, amestec, apoi simularea profesoarei.") +
-    `<div class="card"><div class="phase"><h3>Finalul</h3></div><div class="row"><button class="btn" id="goMock">Simularea profesoarei · 69 p · 90 min</button><button class="btn sec" id="goWrong">Doar greșelile</button></div>
+    (window.MORNING ? window.MORNING.map(b => b.lessons.length
+        ? block(b.id, `<span class="pill acc">${b.at}</span> ${b.title}`, b.note)
+        : `<div class="card"><div class="phase"><h3><span class="pill acc">${b.at}</span> ${b.title}</h3></div><p class="mut small" style="margin:0">${b.note}</p>${b.id === "B6" ? `<div class="row" style="margin-top:10px"><button class="btn sec" id="goWrong2">Doar greșelile</button><button class="btn sec" id="goForm2">Formulele</button></div>` : ""}</div>`).join("")
+      + (LESSONS.some(l => l.when === "extra") ? block("extra", "Dacă îți rămâne timp", "Recapitulare amestecată sau simularea profesoarei (90 min).") : "")
+     : block("seara", "Azi seara", "") + block("dimineata", "Mâine dimineață", "")) +
+    `<div class="card"><div class="phase"><h3>${window.MORNING ? "Simularea profesoarei (dacă ai timp: 90 min)" : "Finalul"}</h3></div><div class="row"><button class="btn" id="goMock">Simularea profesoarei · 69 p · 90 min</button><button class="btn sec" id="goWrong">Doar greșelile</button></div>
      <p class="mut small" style="margin-top:10px">Ultimele 15–20 de minute înainte de teză: fără material nou. Doar formulele. Și dormi minimum 7 ore: somnul fixează ce ai învățat azi.</p></div>`;
   $("#main").querySelectorAll(".lrow").forEach(r => r.querySelector("button").onclick = () => show("lesson", r.dataset.l));
   if ($("#goNext")) $("#goNext").onclick = () => show("lesson", nx.id);
   if ($("#goMock2")) $("#goMock2").onclick = () => show("mock");
+  if ($("#goWrong2")) $("#goWrong2").onclick = () => { show("practice"); setTimeout(() => { $("#fMode").value = "wrong"; $("#go").click(); }, 0); };
+  if ($("#goForm2")) $("#goForm2").onclick = () => show("fisa");
   $("#goForm").onclick = () => show("fisa");
   $("#goMock").onclick = () => show("mock");
   $("#goWrong").onclick = () => { show("practice"); setTimeout(() => { $("#fMode").value = "wrong"; $("#go").click(); }, 0); };
