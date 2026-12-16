@@ -1,0 +1,18 @@
+window.CORRECTIONS = (window.CORRECTIONS || []).concat([
+  {"id": "bank-071-D", "patch": {"answer": ["4", "k-97", "k - 97", "k-'a'", "k - 'a'", "c-'a'", "c - 'a'", "int(c)-97", "int(c) - 97"], "explanation": "Baremul oficial indică: D. 4 (se afișează caracterul 'A' + 4 = 'E', poziția 69).<br>Atenție: enunțul NU precizează ce trebuie să afișeze această instrucțiune, deci orice număr întreg este corect sintactic. Interpretarea firească (aceeași ca la C: afișarea literei mari corespunzătoare literei mici citite) este 'A' + (k − 97), adică D = k − 97 (sau c − 'a'); de ex. pentru c = 'd': k − 97 = 3 → 'A' + 3 = 'D'. Aplicația acceptă ambele răspunsuri. La teză: dacă enunțul spune ce trebuie afișat, respectă-l; dacă nu spune nimic, scrie valoarea din barem, 4."}, "why": "Item subspecificat; răspunsul logic k-97 / c-'a' era respins, doar '4' (barem) era acceptat"},
+  {"id": "bank-071-B", "patch": {"answer": ["k >= 97 && k <= 122", "k>=97 && k<=122", "k>=97&&k<=122", "(k >= 97) && (k <= 122)", "(k>=97)&&(k<=122)", "(k>=97) && (k<=122)", "k >= 'a' && k <= 'z'", "k>='a' && k<='z'", "k>='a'&&k<='z'", "97 <= k && k <= 122", "97<=k && k<=122", "k <= 122 && k >= 97", "k<=122 && k>=97", "c >= 'a' && c <= 'z'", "c>='a' && c<='z'", "c>='a'&&c<='z'"]}, "why": "Adăugate forme echivalente corecte (ordine inversă, condiție pe c)"},
+  {"id": "bank-071-C", "patch": {"answer": ["32", "'a'-'A'", "'a' - 'A'", "97-65", "97 - 65"]}, "why": "Variante cu spații pentru 'a'-'A' / 97-65"},
+  {"id": "bank-053-D", "patch": {"answer": ["false", "fals", "0", "nu", "F"]}, "why": "Răspunsul 'nu' / 'F' (corect ca sens) era respins"},
+  {"id": "bank-053-B", "patch": {"answer": ["7 8 9 10 4", "7, 8, 9, 10, 4", "7,8,9,10,4", "7 8 9 10; 4", "7, 8, 9, 10; 4", "N[0]=7, N[1]=8, N[2]=9, N[3]=10; nN=4", "N[0]=7, N[1]=8, N[2]=9, N[3]=10, nN=4", "N[0]=7 N[1]=8 N[2]=9 N[3]=10 nN=4", "N[0]=7; N[1]=8; N[2]=9; N[3]=10; nN=4"]}, "why": "Mai multe formate de scriere acceptabile"},
+  {"id": "bank-056-D", "patch": {"answer": ["M[20]==1", "M[20] == 1", "(M[20]==1)", "(M[20] == 1)", "M[20]", "M[20]!=0", "M[20] != 0", "M[20]==true", "M[20] == true", "if (M[20]==1)", "if (M[20] == 1)"]}, "why": "Forme echivalente (==true, cu if) erau respinse"},
+  {"id": "bank-059-D", "patch": {"answer": ["close", "close()", "f.close()", "f.close();"]}, "why": "Elevul poate scrie close() sau toată instrucțiunea"},
+  {"id": "bank-064-D", "patch": {"answer": ["1.585", "1.58", "1.59"]}, "why": "Rotunjiri rezonabile ale lui log2 3 respinse"},
+  {"id": "bank-068-a", "patch": {"answer": ["1000000", "01000000", "1000000(2)", "(1000000)2"]}, "why": "Forma (rezultat)2 respinsă"},
+  {"id": "bank-068-b", "patch": {"answer": ["11010", "011010", "11010(2)", "(11010)2"]}, "why": "Forma (rezultat)2 respinsă"},
+  {"id": "bank-068-c", "patch": {"answer": ["10110", "010110", "10110(2)", "(10110)2"]}, "why": "Forma (rezultat)2 respinsă"},
+  {"id": "bank-068-d", "patch": {"answer": ["111000", "0111000", "111000(2)", "(111000)2"]}, "why": "Forma (rezultat)2 respinsă"},
+  {"id": "bank-076-A", "patch": {"answer": ["'1'", "49"]}, "why": "49 (codul ASCII al lui '1') este echivalent și corect"},
+  {"id": "bank-076-D", "patch": {"answer": ["'-'", "\"-\""]}, "why": "cout << \"-\" este la fel de corect"},
+  {"id": "bank-091-a", "patch": {"answer": ["2 și 4", "2 si 4", "2, 4", "2,4", "2 4", "2; 4", "2;4", "2 biți și 4 biți", "2 biti, 4 biti", "2 biti; 4 biti"]}, "why": "Răspuns cu unități respins"},
+  {"id": "bank-091-c", "patch": {"answer": ["4096 și 16384", "4096 si 16384", "4096, 16384", "4096,16384", "4096 16384", "4096; 16384", "4096;16384", "4096 biți și 16384 biți", "4096 biti, 16384 biti"]}, "why": "Răspuns cu unități respins"}
+]);

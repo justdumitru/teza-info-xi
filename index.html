@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teza la informatică – clasa a XI-a (Pascal)</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<style>
+:root { --bg:#f6f5f1; --card:#fff; --ink:#1d2430; --mut:#677083; --acc:#1f3a5f; --ok:#1d7a46; --bad:#b3261e; --line:#e2e0d8; --warn:#fff4d6; }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+header { background:var(--acc); color:#fff; padding:10px 16px; position:sticky; top:0; z-index:5; }
+header h1 { font-size:17px; margin:0 0 6px; font-weight:600; }
+nav { display:flex; gap:6px; flex-wrap:wrap; }
+nav button { background:transparent; color:#cfd9e6; border:1px solid #47627f; border-radius:999px; padding:5px 12px; font-size:14px; cursor:pointer; }
+nav button.on { background:#fff; color:var(--acc); border-color:#fff; }
+main { max-width:860px; margin:0 auto; padding:16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+h2 { font-size:20px; margin:4px 0 12px; }
+h3 { font-size:16px; margin:12px 0 6px; }
+.mut { color:var(--mut); font-size:14px; }
+.t { border-collapse:collapse; width:100%; font-size:14.5px; margin:8px 0; }
+.t td,.t th { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+.t th { background:#f0efe9; }
+.warn { background:var(--warn); border-left:4px solid #e0a800; padding:8px 12px; border-radius:6px; }
+.flow { background:#eef3f8; padding:10px 12px; border-radius:8px; }
+pre.code, .qcode { background:#1e2430; color:#e8ecf3; padding:12px 14px; border-radius:8px; overflow-x:auto; font:13.5px/1.45 Consolas,"Cascadia Mono",monospace; white-space:pre; }
+code { background:#eef0f3; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:14px; }
+details summary { cursor:pointer; font-weight:600; margin:6px 0; }
+.btn { background:var(--acc); color:#fff; border:0; border-radius:8px; padding:9px 16px; font-size:15px; cursor:pointer; }
+.btn.sec { background:#e7e9ee; color:var(--ink); }
+.btn:disabled { opacity:.45; cursor:default; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+select, input[type=text], textarea { font:inherit; padding:8px 10px; border:1px solid #c9ccd4; border-radius:8px; background:#fff; }
+input[type=text] { width:100%; }
+textarea { width:100%; min-height:160px; font-family:Consolas,monospace; font-size:14px; }
+.opt { display:block; width:100%; text-align:left; margin:6px 0; padding:10px 12px; border:1px solid #c9ccd4; background:#fff; border-radius:8px; cursor:pointer; font:inherit; }
+.opt:hover { border-color:var(--acc); }
+.opt.ok { border-color:var(--ok); background:#e8f5ed; }
+.opt.bad { border-color:var(--bad); background:#fbeaea; }
+.fb { margin-top:12px; padding:10px 12px; border-radius:8px; }
+.fb.ok { background:#e8f5ed; border-left:4px solid var(--ok); }
+.fb.bad { background:#fbeaea; border-left:4px solid var(--bad); }
+.fb.neu { background:#eef3f8; border-left:4px solid var(--acc); }
+.tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; background:#eef0f3; color:var(--mut); margin-right:4px; }
+.bar { height:8px; background:#e7e9ee; border-radius:4px; overflow:hidden; }
+.bar > i { display:block; height:100%; background:var(--ok); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; }
+.stat { font-size:28px; font-weight:700; }
+.plan li { margin:6px 0; }
+.plan input { margin-right:8px; transform:scale(1.2); }
+.small { font-size:13px; }
+.hidden { display:none; }
+.timer { font-variant-numeric:tabular-nums; font-weight:700; }
+.lrow { display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+.lrow:first-of-type { border-top:0; }
+.lnum { width:34px; height:34px; border-radius:50%; background:#e7e9ee; display:flex; align-items:center; justify-content:center; font-weight:700; flex:none; }
+.lrow.done .lnum { background:var(--ok); color:#fff; }
+label.opt { display:flex; gap:8px; align-items:center; }
+label.opt.x { opacity:.7; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Teza la informatică · clasa a XI-a, profil real · Pascal</h1>
+  <nav id="nav">
+    <button data-v="road">Roadmap</button>
+    <button data-v="fisa">Formule și teorie</button>
+    <button data-v="practice">Exersează</button>
+    <button data-v="gen">Generator</button>
+    <button data-v="mock">Simulare teză</button>
+    <button data-v="stats">Progres</button>
+  </nav>
+</header>
+<main id="main"></main>
+<script>window.QUESTIONS = []; window.CORRECTIONS = [];</script>
+<script src="fisa.js" onerror=""></script>
+<script src="lessons.js" onerror=""></script>
+<script src="gen.js" onerror=""></script>
+<script src="data/site.js" onerror=""></script>
+<script src="data/site_theory.js" onerror=""></script>
+<script src="data/bank_pascal.js" onerror=""></script>
+<script src="data/manual.js" onerror=""></script>
+<script src="data/manual_defs.js" onerror=""></script>
+<script src="data/bank_part1.js" onerror=""></script>
+<script src="data/bank_part2.js" onerror=""></script>
+<script src="data/bac_part1.js" onerror=""></script>
+<script src="data/bac_part2.js" onerror=""></script>
+<script src="data/corr_bank1.js" onerror=""></script>
+<script src="data/corr_bank2.js" onerror=""></script>
+<script src="data/corr_bac1.js" onerror=""></script>
+<script src="data/corr_bac2.js" onerror=""></script>
+<script src="data/corr_site.js" onerror=""></script>
+<script src="data/corr_pbank.js" onerror=""></script>
+<script src="data/corr_manual.js" onerror=""></script>
+<script src="app.js"></script>
+</body>
+</html>
