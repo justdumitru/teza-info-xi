@@ -247,3 +247,16 @@ A - B = [1, 5]         { diferență }
 <p><b>Mulțime</b> (set): fără ordine și fără repetări; tipul de bază ordinal; o mulțime cu n elemente posibile are 2<sup>n</sup> valori.</p>`
   },
 ];
+
+// ---- Ordinea finală (după discuție): seara informația + bazele + BAC recent, apoi Pascal; dimineața restul + simulare ----
+window.LESSONS.push({
+  id: "LB", when: "seara", min: 25, pts: "2 itemi siguri (profesoara ia 2 exerciții din BAC)", title: "BAC 2024–2026 · itemii 1 și 2 (cei mai apropiați de teză)",
+  pool: { ids: ["bac-2026-", "bac-2025-", "bac-2024-"] },
+  html: `
+<p>Profesoara a spus că ia <b>2 exerciții din BAC</b>. Itemii 1–2 recenți combină exact ce ai învățat până acum: <b>coduri binare de lungime minimă</b>, <b>cantitatea de informație</b>, <b>imagini monocrome / color</b>, <b>filme (cadre/s)</b>, <b>conversii și ordonare între baze</b>, ASCII.</p>
+<p><b>Cum lucrezi un item BAC:</b> 1) subliniezi datele și <b>unitatea cerută</b> (biți / KB / Mbiți / Gbiți); 2) scrii <b>formula</b>; 3) calculele cu puteri ale lui 2; 4) răspunsul cu unitatea. La „câte încap” iei <b>partea întreagă</b>.</p>
+<p class="mut small">Itemii de aici sunt rezolvați și verificați de noi (ANCE nu publică baremul în fișierul tău), cu formulele din manual.</p>`
+});
+const ORDER = [["L8","seara"],["L9","seara"],["L5","seara"],["L6","seara"],["LB","seara"],["L1","seara"],["L2","seara"],
+               ["L3","dimineata"],["L4","dimineata"],["L7","dimineata"],["L10","dimineata"],["L11","dimineata"],["L12","dimineata"]];
+window.LESSONS = ORDER.map(([id, w]) => Object.assign(window.LESSONS.find(l => l.id === id), { when: w }));

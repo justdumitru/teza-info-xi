@@ -176,7 +176,7 @@ function runSession(box, next, o = {}) {
 }
 // alege întrebări pentru un „pool”: întâi cele nelucrate / greșite, cu prioritate la weight mare; alternează cu generatorul
 function poolPicker(pool) {
-  const bank = Q.filter(q => q.type !== "open" && (pool.topics || []).includes(q.topic));
+  const bank = Q.filter(q => q.type !== "open" && ((pool.topics || []).includes(q.topic) || (pool.ids || []).some(p => q.id.startsWith(p))));
   const score = q => { const r = ST.q[q.id]; const w = q.weight || 2; if (!r) return 10 + w; if (r.streak === 0) return 8 + w; return w - r.streak * 2; };
   const used = new Set();
   let turn = 0;
@@ -204,9 +204,9 @@ views.road = () => {
         <button class="btn ${st.mastered ? "sec" : ""}">${st.mastered ? "Repetă" : st.done ? "Continuă" : "Începe"}</button></div>`; }).join("") + `</div>`;
   };
   $("#main").innerHTML = `<div class="card"><h2>Roadmap: în ordinea punctelor</h2>
-    <p>Fiecare pas: <b>citești lecția scurtă</b> (≈5 min) → <b>exerciții exact pe ea</b> până ai <b>5 corecte din ultimele 6</b> → treci mai departe. Ordinea urmează punctajul din simularea profesoarei: <b>Subiectul II Pascal ≈ 33 p</b>, <b>Subiectul I informație + numerație ≈ 36 p</b>.</p>
+    <p>Fiecare pas: <b>citești lecția scurtă</b> (≈5 min) → <b>exerciții exact pe ea</b> până ai <b>5 corecte din ultimele 6</b> → treci mai departe. Seara faci partea cea mai „mecanică” (formule, baze, BAC recent: ≈36 p + 2 itemi BAC), când ești obosit; dimineața, odihnit, partea de Pascal care cere atenție (≈33 p), apoi simularea profesoarei.</p>
     <div class="bar" style="margin:8px 0"><i style="width:${Math.round(done / LESSONS.length * 100)}%"></i></div><div class="mut small">${done} / ${LESSONS.length} lecții stăpânite · ${ST.xp} XP</div></div>` +
-    block("seara", "🌙 Azi seara (~2 ore)") + block("dimineata", "☀️ Mâine dimineață (~2 ore)") +
+    block("seara", "🌙 Azi seara (~2 ore): informația, bazele, BAC recent, apoi Pascal 1–2") + block("dimineata", "☀️ Mâine dimineață (~2 ore): fișiere, tablouri, asocieri, simulare") +
     `<div class="card"><h3>La final, dimineața</h3><div class="row"><button class="btn" id="goMock">Simularea profesoarei (69 p, 90 min)</button><button class="btn sec" id="goWrong">Doar greșelile</button></div>
      <p class="mut small" style="margin-top:8px">Ultimele 15–20 de minute înainte de teză: fără material nou. Te uiți doar prin <b>Formule</b>.</p></div>
     <div class="card small mut">Somn: minimum 7 ore între sesiuni. Somnul fixează ce ai învățat azi; o oră de somn pierdută costă mai mult decât o oră de învățat câștigată.</div>`;
