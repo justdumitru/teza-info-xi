@@ -125,3 +125,57 @@ window.READ_CHECK = ["E <b>color/RGB</b> sau monocrom? (× 3)", "Durata e în <b
   };
   for (const id in V) if (LO[id]) LO[id].html = V[id] + LO[id].html;
 })();
+
+// ---------- MODEL DE REDACTARE (exact ca la teză, după barem) ----------
+(function () {
+  const paper = (title, given, rows, note = "") => `<div class="paper"><div class="cap">Model de redactare la teză · ${title}</div>
+    ${given ? `<div class="pgiven">${given}</div>` : ""}
+    <table>${rows.map(([lab, txt, p]) => `<tr><th>${lab}</th><td>${txt}</td><td class="pp">${p || ""}</td></tr>`).join("")}</table>
+    ${note ? `<p class="small mut" style="margin:8px 0 0">${note}</p>` : ""}</div>`;
+  const M = {
+    L8: paper("problema de la Pasul 5",
+      "<b>Se dă:</b> alfabet N = 17 simboluri; un cod = 12 simboluri; memorie 15 KB. <b>Se cere:</b> câte coduri încap?",
+      [["Formula", "m = log<sub>2</sub>N &nbsp;(2<sup>m</sup> ≥ N) ; &nbsp; V = N · I", "1 p"],
+       ["Calcule", "2<sup>4</sup> = 16 &lt; 17 ≤ 2<sup>5</sup> = 32 ⇒ m = 5 biți (un simbol)<br>Un cod: V = 12 · 5 = 60 biți", "1 p"],
+       ["Transformare", "15 KB = 15 · 1024 B = 15360 B = 15360 · 8 biți = 122880 biți", "1 p"],
+       ["Calcul final", "122880 : 60 = 2048", ""],
+       ["Răspuns", "<b>2048 coduri</b>", "1 p"]],
+      "Fiecare rând e un punct separat. Dacă greșești calculul, dar ai scris formula, primești totuși punctul pentru formulă.")
+      + paper("lungimea minimă și cuvintele neutilizate (din teza-model)",
+      "<b>Se dă:</b> N = 100 imagini, cuvinte binare de lungime minimă egală. <b>Se cere:</b> m − ? ; cuvinte neutilizate − ?",
+      [["Formula", "m = log<sub>2</sub>N &nbsp;(sau N = 2<sup>m</sup>) ; neutilizate = 2<sup>m</sup> − N", "1 p"],
+       ["Calcule", "2<sup>6</sup> = 64 &lt; 100 ≤ 2<sup>7</sup> = 128 ⇒ m = 7 ; 128 − 100 = 28", "1 p"],
+       ["Răspuns", "lungimea <b>7</b> ; cuvinte neutilizate <b>28</b>", "1 p × 2"]]),
+    L9: paper("imagine monocromă (exact din teza-model, 3 p)",
+      "<b>Se dă:</b> m<sub>x</sub> = 128, m<sub>y</sub> = 64 pixeli, n = 64 niveluri de luminanță. <b>Se cere:</b> I − ? (KB)",
+      [["Formula", "I = m<sub>x</sub> · m<sub>y</sub> · log<sub>2</sub>n", "1 p"],
+       ["Calcule", "I = 128 · 64 · log<sub>2</sub>64 = 128 · 64 · 6 = 2<sup>7</sup> · 2<sup>6</sup> · 6 biți", "1 p"],
+       ["Biți → B", "2<sup>7</sup> · 2<sup>6</sup> · 6 biți : 8 = 2<sup>10</sup> · 6 B", ""],
+       ["B → KB", "2<sup>10</sup> · 6 B : 2<sup>10</sup> = 6 KB", "1 p"],
+       ["Răspuns", "<b>6 KB</b>", ""]],
+      "Truc din barem: scrie numerele ca puteri ale lui 2 (128 = 2<sup>7</sup>, 64 = 2<sup>6</sup>, 8 = 2<sup>3</sup>, 1024 = 2<sup>10</sup>); împărțirile devin simple.")
+      + paper("imagine color + video",
+      "<b>Se dă:</b> film T = 10 s, f = 24 cadre/s; un cadru color 1024 × 512 pixeli, n = 256 niveluri. <b>Se cere:</b> V − ? (MB)",
+      [["Formule", "I = 3 · m<sub>x</sub> · m<sub>y</sub> · log<sub>2</sub>n ; &nbsp; V = T · f · I", "1 p"],
+       ["Calcul I", "I = 3 · 1024 · 512 · log<sub>2</sub>256 = 3 · 2<sup>10</sup> · 2<sup>9</sup> · 8 biți = 3 · 2<sup>19</sup> B = 3 · 2<sup>9</sup> KB = 1,5 MB", "1 p"],
+       ["Calcul V", "V = 10 · 24 · 1,5 MB = 360 MB", "1 p"],
+       ["Răspuns", "<b>360 MB</b>", "1 p"]],
+      "Dacă durata e în minute, întâi T în secunde: 2 min = 120 s. Dacă se cer Mbiți, nu mai împarți la 8."),
+    L5: paper("conversia în baza 10 (Subiectul numerație)",
+      "<b>Se cere:</b> scrieți valoarea numărului (305,6)<sub>8</sub> în baza 10.",
+      [["Forma dezvoltată", "(305,6)<sub>8</sub> = 3·8<sup>2</sup> + 0·8<sup>1</sup> + 5·8<sup>0</sup> + 6·8<sup>−1</sup>", ""],
+       ["Partea întreagă", "3·64 + 0·8 + 5·1 = 192 + 0 + 5 = 197", "1 p"],
+       ["Partea fracționară", "6 · 1/8 = 6 · 0,125 = 0,75", "1 p"],
+       ["Răspuns", "(305,6)<sub>8</sub> = <b>(197,75)<sub>10</sub></b>", "1 p"]],
+      "La ordonare: transformi fiecare număr așa, apoi scrii literele cu semnul cerut: de ex. <b>B &lt; D &lt; A &lt; C</b>."),
+    L6: paper("din baza 10 în 2, apoi în 8 și 16",
+      "<b>Se cere:</b> (53,75)<sub>10</sub> în bazele 2, 8 și 16.",
+      [["Partea întreagă", "53 : 2 = 26 r <b>1</b> · 26 : 2 = 13 r <b>0</b> · 13 : 2 = 6 r <b>1</b> · 6 : 2 = 3 r <b>0</b> · 3 : 2 = 1 r <b>1</b> · 1 : 2 = 0 r <b>1</b><br>citești resturile de jos în sus: 110101", "1 p"],
+       ["Partea fracționară", "0,75 · 2 = <b>1</b>,5 · 0,5 · 2 = <b>1</b>,0 → stop; citești de sus în jos: 11", "1 p"],
+       ["În baza 2", "(53,75)<sub>10</sub> = <b>(110101,11)<sub>2</sub></b>", "1 p"],
+       ["În baza 8", "grupe de 3 de la virgulă: 110 | 101 , 110 → <b>(65,6)<sub>8</sub></b>", "1 p"],
+       ["În baza 16", "grupe de 4 de la virgulă: 0011 | 0101 , 1100 → <b>(35,C)<sub>16</sub></b>", "1 p"]],
+      "La gruparea după virgulă completezi cu zerouri la DREAPTA (11 → 110 sau 1100); înainte de virgulă, la STÂNGA."),
+  };
+  for (const id in M) if (LO[id]) LO[id].html += M[id];
+})();
