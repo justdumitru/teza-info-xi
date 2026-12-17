@@ -257,7 +257,7 @@ views.road = () => {
   $("#main").innerHTML = `<div class="card hero">
      <div class="pill">Teza · mâine, 9:00 · în ${untilExam()}</div>
      <h2 style="margin-top:12px">${done === 0 ? "Hai să începem." : done === LESSONS.length ? "Ai terminat roadmap-ul! " : "Continuă de unde ai rămas."}</h2>
-     <p>Planul de dimineață, 05:00–08:20. Pentru fiecare lecție: o citești → exerciții exact pe ea → <b>5 corecte din ultimele 6</b> → următoarea. Fiecare lecție are cronometru: când expiră timpul, <b>treci mai departe</b>.</p>${window.CUT_ORDER ? `<p class="small" style="opacity:.85">${window.CUT_ORDER}</p>` : ""}
+     <p>Planul de dimineață (~90 min, în ordine). Pentru fiecare lecție: o citești → exerciții exact pe ea → <b>5 corecte din ultimele 6</b> → următoarea. Fiecare lecție are cronometru: când expiră timpul, <b>treci mai departe</b>.</p>${window.CUT_ORDER ? `<p class="small" style="opacity:.85">${window.CUT_ORDER}</p>` : ""}
      <div class="stats"><div><b>${done}/${LESSONS.length}</b><span>lecții stăpânite</span></div><div><b>${answered}</b><span>răspunsuri date</span></div><div><b>${ST.xp}</b><span>XP</span></div>${ST.mocks.length ? `<div><b>${ST.mocks[ST.mocks.length - 1].n}</b><span>nota la ultima simulare</span></div>` : ""}</div>
      <div class="row" style="position:relative;z-index:1">${nx ? `<button class="btn" id="goNext">▶ ${esc(nx.title.split("·")[0].trim())}: ${esc((nx.title.split("·")[1] || "").trim())}</button>` : `<button class="btn" id="goMock2">Simularea profesoarei</button>`}<button class="btn sec" id="goForm">Formulele</button></div>
      <div class="bar" style="margin-top:16px;background:color-mix(in srgb, var(--heroInk) 15%, transparent)"><i style="width:${Math.round(done / LESSONS.length * 100)}%"></i></div></div>` +

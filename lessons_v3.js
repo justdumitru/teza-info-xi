@@ -55,17 +55,18 @@ if (LO.L2) { LO.L2.pool = Object.assign({}, LO.L2.pool, { warm: ["pas_str"], gen
 
 // ---------- PLANUL DE DIMINEAȚĂ: ordinea și orele ----------
 window.MORNING = [
-  { id: "B1", at: "05:00", title: "Trezire + Informația", note: "Apă, lumină aprinsă. Pregătește o foaie: „Foaia mea”. Începe direct cu lecția.", lessons: ["L8", "L9"] },
-  { id: "P1", at: "05:35", title: "Pauză + Foaia mea (2 min)", note: "Fără să te uiți: scrie pe „Foaia mea” 2<sup>m</sup> ≥ N · nefolosite = 2<sup>m</sup> − N · I = log<sub>2</sub>n · I = (3·) m<sub>x</sub>·m<sub>y</sub>·log<sub>2</sub>n · V = T·f·I · scara unităților. Apoi verifică în „Teorie” și corectează cu altă culoare.", lessons: [] },
-  { id: "B2", at: "05:38", title: "Sisteme de numerație", note: "Mecanic, sigur, multe puncte. Calculele pe foaie.", lessons: ["L5", "L6", "L7"] },
-  { id: "B3", at: "06:18", title: "BAC 2024–2026 · itemii 1–2", note: "Profesoara ia 2 exerciții din BAC. Dacă ești în urmă: doar 10 min aici.", lessons: ["LB"] },
-  { id: "P2", at: "06:38", title: "Mic dejun + Foaia mea (2 min)", note: "Pe „Foaia mea”, din memorie: forma dezvoltată (cifră · baza<sup>poziție</sup>) · grupe de 3 biți (8) / 4 biți (16) · cifra maximă = b − 1 · cifre impare = b div 2. Verifică, corectează, apoi mănâncă. Fără telefon.", lessons: [] },
-  { id: "B4", at: "06:45", title: "Pascal (Subiectul II, ≈33 p)", note: "Tipuri și expresii, șiruri, fișiere + programul pe foaie de 2 ori.", lessons: ["L1", "L2", "L3"] },
-  { id: "P3", at: "07:37", title: "Pauză + Foaia mea (2 min)", note: "Din memorie: tabelul tipurilor (Integer/Real/Boolean/String/Char/Text) și programul cu fișier (var F: Text; Assign; Rewrite; WriteLn(F, …); Close). Verifică.", lessons: [] },
-  { id: "B5", at: "07:40", title: "Tablouri + asocieri + schema", note: "Tablouri: doar esențialul. Asocieri: definițiile din manual și definiția-capcană.", lessons: ["L4", "L10"] },
-  { id: "B6", at: "07:58", title: "Final: mini-simulare pe foaie (15 min) + greșeli (10 min)", note: "Un item din fiecare tip, cronometrat, scris pe foaie, apoi răspunzi în aplicație. Apoi „Doar greșelile”. La 08:25: citești „Foaia mea” (și pe drum), apoi pleci.", lessons: [] },
+  { id: "B1", at: "~20 min", title: "Informația", note: "Ia o foaie: „Foaia mea”. Uită-te întâi la schema din lecție, apoi citește.", lessons: ["L8", "L9"] },
+  { id: "P1", at: "1 min", title: "Foaia mea", note: "Din memorie: 2<sup>m</sup> ≥ N · nefolosite = 2<sup>m</sup> − N · I = (3·) m<sub>x</sub>·m<sub>y</sub>·log<sub>2</sub>n · V = T·f·I · bit ×8 B ×1024 KB.", lessons: [] },
+  { id: "B2", at: "~22 min", title: "Sisteme de numerație", note: "Calculele pe foaie.", lessons: ["L5", "L6", "L7"] },
+  { id: "B3", at: "~5 min", title: "BAC · itemii 1–2", note: "Citește doar tabelul cu tiparele și fă 2–3 exerciții.", lessons: ["LB"] },
+  { id: "B4", at: "~27 min", title: "Pascal (Subiectul II, ≈33 p)", note: "Tipuri și expresii, șiruri, fișiere + programul pe foaie o dată.", lessons: ["L1", "L2", "L3"] },
+  { id: "P3", at: "1 min", title: "Foaia mea", note: "Din memorie: tipurile (Integer/Real/Boolean/Char/String/Text) și programul: var F: Text; Assign; Rewrite; WriteLn(F, …); Close.", lessons: [] },
+  { id: "B5", at: "~9 min", title: "Tablouri + asocieri + schema", note: "Tablouri: doar caseta de sus. Asocieri: schema de transmisie + definițiile.", lessons: ["L4", "L10"] },
+  { id: "B6", at: "rest", title: "Dacă îți mai rămâne timp", note: "Mini-simularea (15 min) sau „Doar greșelile”. La final citești „Foaia mea”, și pe drum.", lessons: [] },
 ];
-window.CUT_ORDER = "Dacă ești în urmă, taie în ordinea asta: Opțional record/set → Tablouri (doar caseta) → BAC la 10 min. NU tăia niciodată: Informația 1–2, Numerație 1, Pascal 1–3.";
+const MIN = { L8: 10, L9: 10, L5: 9, L6: 8, L7: 5, LB: 5, L1: 7, L2: 8, L3: 12, L4: 3, L10: 6 };
+for (const id in MIN) { const l = (window.LESSONS || []).find(x => x.id === id); if (l) l.min = MIN[id]; if (LO[id]) LO[id].min = MIN[id]; }
+window.CUT_ORDER = "Ai ~90 min. Dacă ești în urmă: BAC doar tabelul → Tablouri doar caseta → Numerație 3 scurt. NU tăia: Informația 1–2, Numerație 1–2, Pascal 1–3.";
 window.READ_CHECK = ["E <b>color/RGB</b> sau monocrom? (× 3)", "Durata e în <b>minute</b>? (× 60)", "Ce <b>unitate</b> se cere? (biți / B / KB / Mbiți / MB / Gbiți)", "<b>Crescător</b> sau descrescător? Cu &lt; sau &gt;?", "„cele mai <b>mari</b> două” sau „cele mai <b>mici</b>”?", "Se cere <b>tipul</b> sau <b>valoarea</b> expresiei?", "La „câte încap”: <b>partea întreagă</b>.", "Scrie <b>formula → calculele → răspunsul cu unitatea</b>."];
 (function () {
   const order = window.MORNING.flatMap(b => b.lessons);
@@ -74,4 +75,53 @@ window.READ_CHECK = ["E <b>color/RGB</b> sau monocrom? (× 3)", "Durata e în <b
   window.LESSONS = [...order.map(id => byId[id]), ...all.filter(l => !order.includes(l.id))].filter(Boolean);
   for (const b of window.MORNING) for (const id of b.lessons) if (byId[id]) byId[id].when = b.id;
   for (const l of window.LESSONS) if (!order.includes(l.id)) l.when = "extra";
+})();
+
+
+// ---------- SCHEME VIZUALE (sus în fiecare lecție) ----------
+(function () {
+  const strip = (top, bot, hl = [], cap = "") => `<table class="strip">${cap ? `<caption>${cap}</caption>` : ""}<tr>${top.map((t, i) => `<th class="${hl.includes(i) ? "hl" : ""}">${t}</th>`).join("")}</tr><tr>${bot.map((t, i) => `<td class="${hl.includes(i) ? "hl" : ""}">${t}</td>`).join("")}</tr></table>`;
+  const flow = (items) => `<div class="flow">${items.map(x => typeof x === "string" ? `<span class="a">${x}</span>` : `<span class="b${x.hl ? " hl" : ""}">${x.t}${x.s ? `<small>${x.s}</small>` : ""}</span>`).join("")}</div>`;
+  const vis = (title, body) => `<div class="vis"><div class="cap">${title}</div>${body}</div>`;
+  const V = {
+    L8: vis("Schema lecției: fiecare bit în plus dublează numărul de coduri",
+      strip(["m = 1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], ["2", "4", "8", "16", "32", "64", "128", "256", "512", "1024"], [4], "biți (m) → câte coduri (2<sup>m</sup>)")
+      + `<p class="small" style="margin:8px 0">Exemplu, <b>N = 17</b> lucruri: 16 &lt; 17 ≤ <b>32</b> ⇒ <b>m = 5 biți</b>, nefolosite 32 − 17 = 15.</p>`
+      + flow([{ t: "bit" }, "×8 →", { t: "octet (B)" }, "×1024 →", { t: "KB" }, "×1024 →", { t: "MB" }, "×1024 →", { t: "GB" }])
+      + `<p class="small mut" style="margin:6px 0 0">Spre dreapta: împarți. Spre stânga: înmulțești. 1 Kbit = 1024 biți.</p>`),
+    L9: vis("Schema lecției: imaginea e o grilă de pixeli",
+      `<div class="pix">${Array.from({ length: 12 }, () => "<i></i>").join("")}</div>`
+      + `<p class="small" style="margin:8px 0">m<sub>x</sub> = 4 pixeli pe orizontală, m<sub>y</sub> = 3 pe verticală ⇒ 12 pixeli. Fiecare pixel: <b>log<sub>2</sub>n</b> biți (n = niveluri de luminanță).</p>`
+      + flow([{ t: "monocrom", s: "1 canal" }, "→", { t: "I = m<sub>x</sub>·m<sub>y</sub>·log<sub>2</sub>n", hl: 1 }])
+      + flow([{ t: "color RGB", s: "R + G + B = 3 canale" }, "→", { t: "I = 3·m<sub>x</sub>·m<sub>y</sub>·log<sub>2</sub>n", hl: 1 }])
+      + flow([{ t: "video", s: "T secunde · f cadre/s" }, "→", { t: "V = T · f · I", hl: 1 }, "(I = un cadru; minute × 60!)"])),
+    L5: vis("Schema lecției: fiecare cifră × baza la puterea poziției",
+      strip(["3", "0", "5", ",", "6"], ["8<sup>2</sup> = 64", "8<sup>1</sup> = 8", "8<sup>0</sup> = 1", "", "8<sup>−1</sup> = 0,125"], [], "(305,6)<sub>8</sub>: pozițiile 2, 1, 0 | −1 (după virgulă)")
+      + `<p class="small" style="margin:8px 0 0">3·64 + 0·8 + 5·1 + 6·0,125 = 192 + 0 + 5 + 0,75 = <b>197,75<sub>10</sub></b>. Apoi compari în baza 10.</p>`),
+    L6: vis("Schema lecției: baza 2 e podul dintre 8 și 16",
+      strip(["0", "1", "2", "3", "4", "5", "6", "7"], ["000", "001", "010", "011", "100", "101", "110", "111"], [], "octal: 1 cifră = 3 biți")
+      + strip(["8", "9", "A", "B", "C", "D", "E", "F"], ["1000", "1001", "1010", "1011", "1100", "1101", "1110", "1111"], [], "hexa: 1 cifră = 4 biți (0–7 ca la octal, cu un 0 în față)")
+      + `<p class="small" style="margin:8px 0">Din 10 în 2, partea întreagă: împarți la 2 și citești resturile <b>de jos în sus</b>:</p>`
+      + strip(["13 : 2", "6 : 2", "3 : 2", "1 : 2"], ["rest 1", "rest 0", "rest 1", "rest 1"], [], "13 → citești ↑ 1101")
+      + `<p class="small mut" style="margin:6px 0 0">Partea fracționară: înmulțești cu 2 și iei partea întreagă <b>de sus în jos</b> (0,75 → 1,5 → 1,0 ⇒ 0,11).</p>`),
+    L7: vis("Schema lecției: în baza b cifrele sunt 0 … b−1",
+      strip(["0", "1", "2", "3", "4"], ["par", "impar", "par", "impar", "par"], [1, 3], "baza 5: cifre 0–4, cifrele impare: 1, 3 → 5 div 2 = 2")
+      + `<p class="small" style="margin:8px 0 0">Cea mai mare cifră din număr = c ⇒ baza minimă = <b>c + 1</b>. Ex.: (2 7 4) are cifra 7 ⇒ baza minimă 8.</p>`),
+    L1: vis("Schema lecției: tipurile de date",
+      flow([{ t: "SIMPLE", s: "o singură valoare", hl: 1 }, "→", { t: "Integer" }, { t: "Real" }, { t: "Boolean" }, { t: "Char" }])
+      + flow([{ t: "STRUCTURATE", s: "mai multe componente", hl: 1 }, "→", { t: "String" }, { t: "array" }, { t: "Text (fișier)" }, { t: "record" }, { t: "set" }])
+      + `<p class="small mut" style="margin:6px 0 0">Expresia: <b>/</b> → Real · div, mod, Length, Pos → Integer · Copy, + între șiruri → String · comparații (=, &lt;, &gt;) → Boolean.</p>`),
+    L2: vis("Schema lecției: șirul e un rând de căsuțe numerotate de la 1",
+      strip(["1", "2", "3", "4", "5", "6"], ["D", "i", "a", "l", "o", "g"], [1, 2, 3], "s = 'Dialog' · Length(s) = 6")
+      + `<p class="small" style="margin:8px 0 0"><b>Copy(s, 2, 3)</b> = de la poziția 2, 3 caractere = <b>'ial'</b> (verde). <b>Pos('log', s)</b> = 4 (unde începe). <b>Pos('x', s)</b> = 0 (nu există).</p>`),
+    L3: vis("Schema lecției: drumul unui fișier text",
+      flow([{ t: "var F : Text;", s: "fișierul logic" }, "→", { t: "Assign(F, 'ORASE.TXT');", s: "îl legi de fișierul extern" }, "→", { t: "Rewrite(F) / Reset(F)", s: "deschizi: scriere / citire", hl: 1 }, "→", { t: "WriteLn(F, …) / ReadLn(F, …)", s: "scrii / citești" }, "→", { t: "Close(F);", s: "închizi" }])
+      + `<p class="small mut" style="margin:6px 0 0">Rewrite = creează/golește fișierul pentru <b>scriere</b>. Reset = deschide pentru <b>citire</b>. Fără F în ReadLn/WriteLn = tastatura/ecranul.</p>`),
+    L4: vis("Schema lecției: tabloul A : array[3..7] of Integer",
+      strip(["A[3]", "A[4]", "A[5]", "A[6]", "A[7]"], ["12", "5", "9", "0", "7"], [], "indicii încep unde spune declarația")
+      + `<p class="small" style="margin:8px 0 0">Componente = sus − jos + 1 = 7 − 3 + 1 = <b>5</b>. Toate de același tip. A[1] nu există aici.</p>`),
+    L10: vis("Schema sistemului de transmisie (în oglindă: Co-Mo … De-De)",
+      flow([{ t: "Sursă" }, "→", { t: "Codificator", s: "mesaj → binar", hl: 1 }, "→", { t: "Modulator", s: "discret → continuu", hl: 1 }, "→", { t: "Mediul fizic", s: "+ perturbații" }, "→", { t: "Demodulator", s: "continuu → discret", hl: 1 }, "→", { t: "Decodificator", s: "binar → mesaj", hl: 1 }, "→", { t: "Destinatar" }])),
+  };
+  for (const id in V) if (LO[id]) LO[id].html = V[id] + LO[id].html;
 })();

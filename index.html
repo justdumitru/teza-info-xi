@@ -165,6 +165,21 @@ label.opt input { width: 18px; height: 18px; accent-color: var(--acc); }
 .btn.wide { width: 100%; padding: 13px 18px; font-size: 15.5px; }
 kbd { font: 500 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); opacity: .75; }
 .hidden { display: none !important; }
+.vis { margin: 4px 0 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); overflow-x: auto; }
+.vis .cap { font-size: 12px; font-weight: 700; color: var(--acc); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 10px; }
+.vis .flow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.vis .flow .b { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-weight: 600; font-size: 14px; text-align: center; }
+.vis .flow .b small { display: block; font-weight: 400; color: var(--mut); font-size: 11px; }
+.vis .flow .b.hl { background: var(--accSoft); border-color: var(--acc); color: var(--acc); }
+.vis .flow .a { color: var(--mut); font-size: 13px; }
+.vis table.strip { border-collapse: separate; border-spacing: 3px; margin: 4px 0; }
+.vis table.strip caption { caption-side: top; text-align: left; font-size: 12px; color: var(--mut); padding-bottom: 2px; }
+.vis table.strip th, .vis table.strip td { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 13px; white-space: nowrap; }
+.vis table.strip th { font-weight: 700; }
+.vis table.strip .hl { background: var(--accSoft); border-color: var(--acc); color: var(--acc); }
+.vis .pix { display: grid; grid-template-columns: repeat(4, 28px); gap: 3px; }
+.vis .pix i { height: 28px; border-radius: 4px; background: var(--acc); opacity: .25; }
+.vis .pix i:nth-child(3n) { opacity: .6; } .vis .pix i:nth-child(5n) { opacity: .9; }
 #ltimer.over { background: var(--badSoft); color: var(--bad); }
 .lhead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
 .pill.okp { color: var(--ok); background: var(--okSoft); }
